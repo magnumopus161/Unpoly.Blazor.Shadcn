@@ -152,6 +152,22 @@ public class AccessibilityTests : BunitContext
     }
 
     [Fact]
+    public void The_colour_picker_s_names_two_controls_apart()
+    {
+        // One control per name. A swatch and a hex field announced with the same words are the
+        // classic "two controls, one name" defect: the user hears it twice and cannot tell which
+        // one focus is on, nor which of them opens the system colour panel.
+        var page = Render<ColorPicker>();
+
+        var swatch = page.Find("[data-slot=color-picker-swatch]").GetAttribute("aria-label");
+        var hex = page.Find("[data-slot=color-picker-hex]").GetAttribute("aria-label");
+
+        Assert.False(string.IsNullOrWhiteSpace(swatch));
+        Assert.False(string.IsNullOrWhiteSpace(hex));
+        Assert.NotEqual(swatch, hex);
+    }
+
+    [Fact]
     public void A_progress_bar_reports_its_position_and_its_bounds()
     {
         // A progressbar with no aria-valuenow is announced as indeterminate — "loading", forever,

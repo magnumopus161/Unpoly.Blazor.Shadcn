@@ -1,0 +1,42 @@
+@page "/components/color-picker"
+
+<PageTitle>Color Picker — Unpoly.Blazor.Shadcn</PageTitle>
+
+<h1 class="doc-h1">Color Picker</h1>
+<p class="doc-lede">
+    shadcn has no colour field — its docs style colour as a token in JSON or CSS, and the recipes
+    that do offer one (the theme builder) write tokens rather than post a value. So this is
+    <strong>beyond shadcn</strong>: two native inputs, one value.
+</p>
+
+<p class="doc-note">
+    Two, because neither half is the control. The swatch (<code>type="color"</code>) opens the OS
+    colour panel and cannot be typed into, read out, or pasted; the hex field can be all three and
+    is the one carrying <code>name</code>, so the form posts text the server already has to parse.
+    They follow each other in <code>ui.js</code>, not on the server, so the swatch does not lag a
+    round trip behind the text — and a <code>change</code> event is dispatched, which is what
+    <code>up-autosubmit</code> and <code>up-validate</code> watch.
+</p>
+
+<p class="doc-note">
+    Both inputs carry their own <code>aria-label</code>. One shared label would make the swatch and
+    the text field announce the same words — the user hears it twice and cannot tell which one focus
+    is on, nor which of them opens the panel.
+</p>
+
+<h2 class="doc-h2">Brand colour</h2>
+<p class="doc-note">
+    Press Save and read the reply: it echoes the fields the form posted, which is the hex value and
+    not the swatch. Values may be written <code>#rrggbb</code>, <code>#rgb</code>, or without the
+    hash; the field commits the full lower-case form on blur, because a short or capitalised string
+    would reach CSS as an invalid custom property.
+</p>
+<Example Source="ColorPickerBrand.razor"><ColorPickerBrand /></Example>
+
+<h2 class="doc-h2">Not a valid colour</h2>
+<p class="doc-note">
+    A value that never parses is flagged with <code>aria-invalid</code> and left exactly as it
+    arrived. Correcting it to black would save a colour the user did not choose, on the row they
+    were editing because it was wrong.
+</p>
+<Example Source="ColorPickerInvalid.razor"><ColorPickerInvalid /></Example>

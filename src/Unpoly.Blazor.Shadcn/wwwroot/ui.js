@@ -4034,6 +4034,68 @@
   })
 
   // =============================================================================================
+  // Colour picker — the swatch and the hex field are one value
+  // =============================================================================================
+  // Neither half is the control on its own. The swatch opens the OS colour panel but cannot be
+  // typed into, read out or pasted; the hex field can be all three and is the half carrying the
+  // name. Keeping them in step here, rather than on the server, is what stops the swatch lagging a
+  // round trip behind the text — and a change event is dispatched because that is what
+  // up-autosubmit and up-validate watch, while assigning .value fires nothing by itself.
+
+  shadcnCompiler('[data-slot="color-picker"]', (root) => {
+    const swatch = root.querySelector('[data-slot="color-picker-swatch"]')
+    const hex = root.querySelector('[data-slot="color-picker-hex"]')
+    if (!swatch || !hex) return
+
+    const normalize = (value) => {
+      let v = (value || '').trim()
+      if (!v) return ''
+      if (v[0] !== '#') v = '#' + v
+      if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]
+      return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null
+    }
+
+    const fromSwatch = () => {
+      hex.value = swatch.value
+      hex.removeAttribute('aria-invalid')
+      hex.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+
+    // Half a hex code is a normal thing to have typed for a moment, so the swatch only follows a
+    // value that parses; the field reports the ones that never will. Empty is not invalid — it is
+    // "no colour set", which is how a caller falls back to the theme's own.
+    const fromHex = () => {
+      const value = normalize(hex.value)
+      if (value === null) {
+        swatch.value = '#000000'
+        hex.setAttribute('aria-invalid', 'true')
+        return
+      }
+      hex.removeAttribute('aria-invalid')
+      if (value) swatch.value = value
+    }
+
+    // On commit the field writes the full, lower-case form back into itself: `abc` and `#ABC` are
+    // both the colour a caller meant, and what sits in the input is what the form posts — a short
+    // or capitalised string would reach CSS as an invalid custom property.
+    const commitHex = () => {
+      const value = normalize(hex.value)
+      if (value) hex.value = value
+      fromHex()
+    }
+
+    swatch.addEventListener('input', fromSwatch)
+    hex.addEventListener('input', fromHex)
+    hex.addEventListener('change', commitHex)
+
+    return () => {
+      swatch.removeEventListener('input', fromSwatch)
+      hex.removeEventListener('input', fromHex)
+      hex.removeEventListener('change', commitHex)
+    }
+  })
+
+  // =============================================================================================
   // Slider — the filled part of the track
   // =============================================================================================
   // The input draws its own track and thumb; what it has no element for is the filled portion to

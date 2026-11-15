@@ -1,0 +1,16 @@
+@* The colour a shop signs itself with, which is the one place a form needs a colour rather than
+   a token. The swatch opens the system panel; the hex field beside it is what posts, and is the
+   half that can be read, copied and pasted — a swatch on its own is a control nobody can audit. *@
+<form method="post" action="/preferences" up-target="#preview-color-picker-brand"
+      class="mx-auto w-72 space-y-3">
+    <AntiforgeryToken />
+    <Field>
+        <FieldLabel For="cp-brand">Brand colour</FieldLabel>
+        <ColorPicker Id="cp-brand" Name="brand.accent" Value="#b91c1c" HexLabel="Brand colour (hex)"
+                     SwatchLabel="Pick the brand colour" />
+        <FieldDescription>
+            Saved as hex. Empty means the theme's own accent, which is what most shops keep.
+        </FieldDescription>
+    </Field>
+    <Button Variant="outline" Size="sm" up-disable>Save</Button>
+</form>

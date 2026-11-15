@@ -1,0 +1,11 @@
+@* What an unparsable value looks like: the field keeps it and says so, and the swatch shows black
+   because a colour input has no "nothing" state. Empty is the one value that is not an error. *@
+<Field Class="mx-auto w-72">
+    <FieldLabel For="cp-invalid">Accent colour, as stored</FieldLabel>
+    <ColorPicker Id="cp-invalid" Name="accent" Value="crimson" HexLabel="Accent colour (hex)"
+                 SwatchLabel="Pick the accent colour" />
+    <FieldDescription>
+        This row holds "crimson" — a word a stylesheet cannot use — so the field reports it instead
+        of writing a colour over it.
+    </FieldDescription>
+</Field>

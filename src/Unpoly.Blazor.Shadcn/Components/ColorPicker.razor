@@ -1,0 +1,95 @@
+@inherits UiComponentBase
+
+@* shadcn has no colour field. Its docs style colour as a token in CSS, and the recipes that do
+   offer one (the theme generator) are a builder of tokens, not a control a form can post. So this
+   sits in the "Beyond shadcn" group: two native inputs, one value.
+
+   Two, because neither is the whole control. The swatch (<input type="color">) opens the OS
+   colour panel and cannot be typed into, read out, or pasted; the hex field can be all three and
+   is the one carrying `name`, so the form posts text the server already has to parse. ui.js keeps
+   them in step and dispatches a change event, because that is what up-autosubmit and up-validate
+   watch.
+
+   Both inputs are labelled by the caller, separately: one shared label would make the swatch and
+   the text field announce the same words, which is the classic "two controls, one name" defect —
+   a screen reader user hears the same thing twice and cannot tell which one they are on. *@
+
+<div data-slot="color-picker" class="@Classes" @attributes="AdditionalAttributes">
+    <input type="color" data-slot="color-picker-swatch" class="@SwatchClasses"
+           value="@SwatchValue" aria-label="@SwatchLabel" />
+    <input type="text" data-slot="color-picker-hex" id="@Id" name="@Name" value="@HexValue"
+           class="@HexClasses" aria-label="@HexLabel" aria-invalid="@Invalid"
+           maxlength="7" spellcheck="false" autocomplete="off" placeholder="#000000" />
+</div>
+
+@code {
+    /// <summary>The hex field's form name — the swatch is decoration and posts nothing.</summary>
+    [Parameter] public string? Name { get; set; }
+
+    /// <summary>Goes to the hex field, so a <c>&lt;FormLabel For&gt;</c> points at the control and
+    /// not at the wrapper around it.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary><c>#rgb</c> or <c>#rrggbb</c>, with or without the hash. Anything else is left
+    /// exactly as it arrived and flagged invalid rather than silently corrected — and deliberately
+    /// without a <c>pattern</c> attribute: a row holding an old, wrong colour must not block the
+    /// save of the thirteen fields beside it.</summary>
+    [Parameter] public string? Value { get; set; }
+
+    /// <summary>What the swatch is called aloud. Distinct from <see cref="HexLabel"/> on purpose.</summary>
+    [Parameter] public string SwatchLabel { get; set; } = "Pick a colour";
+
+    /// <summary>What the text field is called aloud.</summary>
+    [Parameter] public string HexLabel { get; set; } = "Colour value (hex)";
+
+    static string? Normalize(string? value)
+    {
+        var hex = value?.Trim();
+        if (string.IsNullOrEmpty(hex)) return null;
+        if (hex[0] != '#') hex = "#" + hex;
+        if (hex.Length == 4 && hex.All(c => c == '#' || Uri.IsHexDigit(c)))
+            hex = $"#{hex[1]}{hex[1]}{hex[2]}{hex[2]}{hex[3]}{hex[3]}";
+        return hex.Length == 7 && hex[0] == '#' && hex[1..].All(Uri.IsHexDigit)
+            ? hex.ToLowerInvariant()
+            : null;
+    }
+
+    string? Normalized => Normalize(Value);
+
+    /// <summary>Black when there is no colour yet: a colour input cannot be empty, and an invisible
+    /// swatch is a control nobody finds.</summary>
+    string SwatchValue => Normalized ?? "#000000";
+
+    /// <summary>The stored text, not the swatch's fallback — a field that rewrites what was saved
+    /// into something else hides the row the user came to edit.</summary>
+    string HexValue => Normalized ?? Value ?? "";
+
+    string? Invalid => string.IsNullOrWhiteSpace(Value) || Normalized is not null ? null : "true";
+
+    const string Base = "flex items-center gap-2";
+
+    // Not shadcn's — this component has no upstream counterpart. The pseudo-element resets remove
+    // the browser's own inset frame, so the swatch reads as a token chip rather than a widget.
+    const string SwatchBase =
+        "size-control shrink-0 cursor-pointer appearance-none rounded-md border border-input " +
+        "bg-transparent p-1 shadow-xs outline-none transition-[color,box-shadow] " +
+        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 " +
+        "disabled:cursor-not-allowed disabled:opacity-50 " +
+        "[&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-sm " +
+        "[&::-webkit-color-swatch]:border-0 [&::-moz-color-swatch]:rounded-sm " +
+        "[&::-moz-color-swatch]:border-0";
+
+    // Input's recipe, repeated rather than composed: <Input> writes data-slot="input" into the
+    // markup, and a slot that lies about which control it is cannot be targeted or tested.
+    const string HexBase =
+        "h-control w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 " +
+        "font-mono text-control uppercase shadow-xs transition-[color,box-shadow] outline-none " +
+        "placeholder:text-muted-foreground focus-visible:border-ring " +
+        "focus-visible:ring-[3px] focus-visible:ring-ring/50 " +
+        "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+        "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50";
+
+    string Classes => Cn(Base, Class);
+    string SwatchClasses => Cn(SwatchBase);
+    string HexClasses => Cn(HexBase);
+}

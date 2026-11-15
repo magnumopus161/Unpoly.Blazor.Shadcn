@@ -553,6 +553,17 @@ renders `<summary>` · `data-slot="collapsible-trigger"`
 
 _No parameters of its own._
 
+## `<ColorPicker>`
+renders `<div>` · `data-slot="color-picker"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Name` | `string?` | — |  |
+| `Id` | `string?` | — |  |
+| `Value` | `string?` | — |  |
+| `SwatchLabel` | `string` | `"Pick a colour"` |  |
+| `HexLabel` | `string` | `"Colour value (hex)"` |  |
+
 ## `<Combobox>`
 renders `<div>` · `data-slot="combobox"`
 
@@ -1412,6 +1423,10 @@ renders `<img-comparison-slider>` · `data-slot="image-compare"`
 | `AfterLabel` | `string` | `"After"` |  |
 | `Label` | `string` | `"Image comparison position"` |  |
 | `ShowLabels` | `bool` | `true` |  |
+| `Loading` | `string?` | — |  |
+| `FetchPriority` | `string?` | — |  |
+| `ImageWidth` | `int?` | — |  |
+| `ImageHeight` | `int?` | — |  |
 
 ## `<ImageCrop>`
 renders `<div>` · `data-slot="image-crop"`
