@@ -551,6 +551,35 @@
         "[&:not(:popover-open)]:hidden"
       ],
       "why": "The <dialog>/popover API hides closed popovers via the UA display:none rule, but an author display class on the panel — such as flex or w-64 — overrides that and leaves the closed card visible. shadcn uses Radix's data-state for hiding; the HTML dialog has [open] instead, and the popover API exposes :popover-open, so this selector restores the hidden-when-closed contract."
+    },
+    "select": {
+      "classes": [
+        "border-input",
+        "h-control",
+        "w-full",
+        "min-w-0",
+        "rounded-md",
+        "border",
+        "bg-transparent",
+        "ps-3",
+        "pe-9",
+        "py-1",
+        "text-control",
+        "shadow-xs",
+        "transition-[color,box-shadow]",
+        "outline-none",
+        "disabled:cursor-not-allowed",
+        "disabled:opacity-50",
+        "focus-visible:border-ring",
+        "focus-visible:ring-[3px]",
+        "focus-visible:ring-ring/50",
+        "aria-invalid:border-destructive",
+        "aria-invalid:ring-destructive/20",
+        "dark:bg-input/30",
+        "dark:aria-invalid:ring-destructive/40",
+        "data-[size=sm]:h-8"
+      ],
+      "why": "Radix Select renders no native <select>, so upstream leaves the slot empty. Here the native <select> is what paints before ui.js upgrades it or when JavaScript is disabled, so it carries control fallback classes matching Input/SelectTrigger."
     }
   },
   "dropped": {

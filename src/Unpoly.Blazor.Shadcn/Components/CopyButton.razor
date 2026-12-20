@@ -1,0 +1,40 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: standalone clipboard copy button using ButtonVariants and a data-copied swap
+   handled by ui.js. Reuses the same confirmation model as CodeBlock: no noisy toast, just an
+   inline icon/label swap for 1.5s. *@
+
+<button type="button"
+        data-slot="copy-button"
+        data-variant="@Variant"
+        data-size="@Size"
+        data-copy-value="@Value"
+        data-copy-label="@Label"
+        data-copied-label="@CopiedLabel"
+        data-default-aria-label="@EffectiveAriaLabel"
+        aria-label="@EffectiveAriaLabel"
+        class="@Classes"
+        @attributes="AdditionalAttributes">
+    <Icon Name="copy" data-copy-icon Class="size-3.5" />
+    <Icon Name="check" data-copied-icon Class="hidden size-3.5" />
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span data-copy-text>@Label</span>
+    }
+    @ChildContent
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string Value { get; set; } = default!;
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string CopiedLabel { get; set; } = "Copied";
+    [Parameter] public string AriaLabel { get; set; } = "Copy";
+    [Parameter] public string Variant { get; set; } = "outline";
+    [Parameter] public string Size { get; set; } = "icon-sm";
+
+    string EffectiveAriaLabel => string.IsNullOrWhiteSpace(AriaLabel)
+        ? (string.IsNullOrWhiteSpace(Label) ? "Copy" : Label)
+        : AriaLabel;
+
+    string Classes => ButtonVariants.Of(Variant, Size, Class);
+}

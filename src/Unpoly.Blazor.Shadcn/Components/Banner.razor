@@ -1,0 +1,65 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: slim announcement / maintenance strip. Distinct from boxed <Alert>.
+   When DismissKey is supplied, ui.js remembers dismissal in localStorage; JS-off keeps it visible. *@
+
+<div data-slot="banner"
+     data-variant="@Variant"
+     data-dismiss-key="@(string.IsNullOrWhiteSpace(DismissKey) ? null : DismissKey)"
+     role="@Role"
+     class="@Classes"
+     @attributes="AdditionalAttributes">
+    <div class="flex min-w-0 flex-1 items-center gap-2.5">
+        @if (IconName is not null)
+        {
+            <Icon Name="@IconName" Class="size-4 shrink-0" />
+        }
+        <div class="min-w-0 flex-1 text-control leading-snug">@ChildContent</div>
+    </div>
+
+    @if (ActionsContent is not null || !string.IsNullOrWhiteSpace(DismissKey))
+    {
+        <div class="flex shrink-0 items-center gap-2">
+            @ActionsContent
+            @if (!string.IsNullOrWhiteSpace(DismissKey))
+            {
+                <button type="button"
+                        data-banner-dismiss
+                        aria-label="@DismissLabel"
+                        class="inline-flex size-7 shrink-0 items-center justify-center rounded-md opacity-70 transition-opacity hover:bg-foreground/10 hover:opacity-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <Icon Name="x" Class="size-4" />
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Variant { get; set; } = "default";
+    [Parameter] public RenderFragment? ActionsContent { get; set; }
+    [Parameter] public string? DismissKey { get; set; }
+    [Parameter] public string DismissLabel { get; set; } = "Dismiss";
+
+    string Role => Variant == "destructive" ? "alert" : "status";
+
+    string? IconName => Variant switch
+    {
+        "info" => "info",
+        "warning" => "triangle-alert",
+        "destructive" => "circle-alert",
+        _ => null,
+    };
+
+    const string Base =
+        "flex w-full flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5 sm:px-6";
+
+    string VariantClass => Variant switch
+    {
+        "info" => "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-200",
+        "warning" => "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200",
+        "destructive" => "border-destructive/30 bg-destructive/10 text-destructive dark:border-destructive/40 dark:bg-destructive/20 dark:text-red-200",
+        _ => "border-border bg-muted text-foreground",
+    };
+
+    string Classes => Cn(Base, VariantClass, Class);
+}

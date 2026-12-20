@@ -75,6 +75,13 @@ public static class ComponentCatalog
         ["ImageCompare"] = new() { ["BeforeSrc"] = "/a.jpg", ["AfterSrc"] = "/b.jpg" },
         ["Snippet"] = new() { ["Items"] = new List<SnippetItem> { new("npm", "npm install") } },
         ["TableOfContents"] = new() { ["Items"] = new[] { new TableOfContentsEntry("intro", "Intro") } },
+        ["PageHeader"] = new() { ["Title"] = "Settings" },
+        ["StatCard"] = new() { ["Label"] = "Revenue", ["Value"] = "$12,400" },
+        ["SettingSection"] = new() { ["Title"] = "General" },
+        ["SettingRow"] = new() { ["Title"] = "Notifications" },
+        ["DescriptionItem"] = new() { ["Term"] = "Order ID", ["Value"] = "ORD-1001" },
+        ["CopyButton"] = new() { ["Value"] = "ORD-1001" },
+        ["EmptyState"] = new() { ["Title"] = "No records found" },
     };
 
     public static IEnumerable<Type> All =>

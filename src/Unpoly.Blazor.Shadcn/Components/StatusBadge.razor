@@ -1,0 +1,46 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: semantic status badge with accessible light/dark tones and optional leading dot.
+   Kept separate from <Badge> so shadcn's upstream Badge variants remain untouched. *@
+
+<span data-slot="status-badge"
+      data-tone="@Tone"
+      class="@Classes"
+      @attributes="AdditionalAttributes">
+    @if (Dot)
+    {
+        <span data-slot="status-badge-dot" aria-hidden="true" class="@DotClasses"></span>
+    }
+    @ChildContent
+</span>
+
+@code {
+    [Parameter] public string Tone { get; set; } = "neutral";
+    [Parameter] public bool Dot { get; set; } = true;
+
+    const string Base =
+        "inline-flex w-fit shrink-0 items-center justify-center gap-1.5 rounded-full border " +
+        "px-2.5 py-0.5 text-xs font-medium whitespace-nowrap";
+
+    string ToneClass => Tone switch
+    {
+        "info" => "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+        "success" => "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+        "warning" => "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+        "danger" => "border-destructive/25 bg-destructive/10 text-destructive dark:border-destructive/40 dark:bg-destructive/20 dark:text-red-300",
+        _ => "border-border bg-muted text-muted-foreground",
+    };
+
+    string DotClasses => Cn(
+        "size-1.5 shrink-0 rounded-full",
+        Tone switch
+        {
+            "info" => "bg-blue-500 dark:bg-blue-400",
+            "success" => "bg-emerald-500 dark:bg-emerald-400",
+            "warning" => "bg-amber-500 dark:bg-amber-400",
+            "danger" => "bg-destructive",
+            _ => "bg-muted-foreground",
+        });
+
+    string Classes => Cn(Base, ToneClass, Class);
+}

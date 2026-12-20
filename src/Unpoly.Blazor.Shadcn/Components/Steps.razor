@@ -51,8 +51,10 @@
     internal void Register(StepsItem item) { if (!_items.Contains(item)) _items.Add(item); }
     internal void Unregister(StepsItem item) => _items.Remove(item);
 
+    internal bool IsHorizontal => Orientation.Equals("Horizontal", StringComparison.OrdinalIgnoreCase);
+
     const string Base =
-        "flex w-full gap-2 " +
+        "flex w-full gap-0 " +
         "data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:items-start " +
         "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch";
 

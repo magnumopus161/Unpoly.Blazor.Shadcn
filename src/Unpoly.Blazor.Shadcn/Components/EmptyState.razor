@@ -1,0 +1,50 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: convenience composer over the Empty* primitives for empty lists, search
+   results, disabled features, and zero-data screens. *@
+
+<div data-slot="empty-state"
+     class="@Classes"
+     @attributes="AdditionalAttributes">
+    <EmptyHeader>
+        @if (!string.IsNullOrWhiteSpace(IconName))
+        {
+            <EmptyIcon>
+                <Icon Name="@IconName" Class="size-6 text-muted-foreground" />
+            </EmptyIcon>
+        }
+        <EmptyTitle>@Title</EmptyTitle>
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <EmptyDescription>@Description</EmptyDescription>
+        }
+    </EmptyHeader>
+
+    @if (PrimaryAction is not null || SecondaryAction is not null || ChildContent is not null)
+    {
+        <EmptyContent>
+            @if (PrimaryAction is not null || SecondaryAction is not null)
+            {
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    @PrimaryAction
+                    @SecondaryAction
+                </div>
+            }
+            @ChildContent
+        </EmptyContent>
+    }
+</div>
+
+@code {
+    [Parameter] public string? IconName { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public RenderFragment? PrimaryAction { get; set; }
+    [Parameter] public RenderFragment? SecondaryAction { get; set; }
+
+    const string Base =
+        "flex min-w-0 flex-1 flex-col items-center justify-center gap-6 rounded-lg border border-dashed " +
+        "border-border p-6 text-center text-balance md:p-12";
+
+    string Classes => Cn(Base, Class);
+}

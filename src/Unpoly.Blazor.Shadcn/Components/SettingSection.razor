@@ -1,0 +1,45 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: grouped settings section surface designed to hold one form per section
+   and one or more SettingRow children separated by hairline dividers. *@
+
+<section id="@Id"
+         data-slot="setting-section"
+         aria-labelledby="@HeadingId"
+         class="@Classes"
+         @attributes="AdditionalAttributes">
+    <div data-slot="setting-section-header"
+         class="flex flex-col gap-3 border-b border-border px-6 py-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0 space-y-1">
+            <h2 id="@HeadingId" class="text-base font-semibold tracking-tight text-card-foreground">@Title</h2>
+            @if (!string.IsNullOrWhiteSpace(Description))
+            {
+                <p class="text-control text-muted-foreground">@Description</p>
+            }
+        </div>
+        @if (ActionsContent is not null)
+        {
+            <div data-slot="setting-section-actions" class="flex shrink-0 flex-wrap items-center gap-2">
+                @ActionsContent
+            </div>
+        }
+    </div>
+
+    <div data-slot="setting-section-body" class="min-w-0 divide-y divide-border px-6">
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public RenderFragment? ActionsContent { get; set; }
+
+    string? HeadingId => string.IsNullOrWhiteSpace(Id) ? null : $"{Id}-heading";
+
+    const string Base =
+        "min-w-0 overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm";
+
+    string Classes => Cn(Base, Class);
+}

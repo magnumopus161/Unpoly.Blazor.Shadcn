@@ -1,0 +1,24 @@
+<SettingSection Id="checkout-prefs"
+                Title="Checkout"
+                Description="Control how customers complete orders.">
+    <ActionsContent>
+        <Button Variant="outline" Size="sm" Type="button">Reset</Button>
+    </ActionsContent>
+    <ChildContent>
+        <SettingRow Title="Enable guest checkout"
+                    Description="Allow shoppers to order without creating an account."
+                    For="guest-checkout">
+            <ControlContent>
+                <Switch id="guest-checkout" Checked="true" />
+            </ControlContent>
+        </SettingRow>
+        <SettingRow Title="Order prefix"
+                    Description="Shown before generated order numbers."
+                    For="order-prefix"
+                    Layout="stacked">
+            <ControlContent>
+                <Input id="order-prefix" value="ORD-" Class="max-w-xs" />
+            </ControlContent>
+        </SettingRow>
+    </ChildContent>
+</SettingSection>

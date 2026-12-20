@@ -1,0 +1,21 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: sticky bottom action bar for long edit/settings forms and bulk selections. *@
+
+<div data-slot="sticky-action-bar"
+     role="region"
+     aria-label="@AriaLabel"
+     class="@Classes"
+     @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public string AriaLabel { get; set; } = "Form actions";
+
+    const string Base =
+        "sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-border " +
+        "bg-background/95 px-4 py-3 backdrop-blur sm:px-6";
+
+    string Classes => Cn(Base, Class);
+}

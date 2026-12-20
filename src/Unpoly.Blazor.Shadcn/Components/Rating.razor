@@ -1,0 +1,94 @@
+@using System.Globalization
+@inherits UiComponentBase
+
+@* Beyond shadcn: star rating display or native radio-group input.
+   Read-only mode exposes role="img" with an accessible summary. Interactive mode uses real
+   radio inputs in DOM order 1..Max so keyboard arrows and form submission work JS-off; ui.js
+   keeps earlier stars highlighted when the selection changes. *@
+
+@if (Interactive)
+{
+    <fieldset data-slot="rating"
+              data-size="@Size"
+              data-interactive="true"
+              class="@Classes"
+              @attributes="AdditionalAttributes">
+        <legend class="sr-only">@EffectiveAriaLabel</legend>
+        @for (var i = 1; i <= SafeMax; i++)
+        {
+            var starValue = i;
+            var filled = starValue <= RoundedValue;
+            <label data-rating-star
+                   data-filled="@(filled ? "true" : null)"
+                   class="inline-flex cursor-pointer items-center rounded-sm transition-transform hover:scale-105 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50">
+                <input type="radio"
+                       name="@Name"
+                       value="@starValue.ToString(CultureInfo.InvariantCulture)"
+                       checked="@(starValue == RoundedValue)"
+                       aria-label="@($"{starValue} of {SafeMax} stars")"
+                       class="sr-only" />
+                <Icon Name="star" Class="@StarClasses(filled)" />
+            </label>
+        }
+        @ChildContent
+    </fieldset>
+}
+else
+{
+    <div data-slot="rating"
+         data-size="@Size"
+         role="img"
+         aria-label="@EffectiveAriaLabel"
+         class="@Classes"
+         @attributes="AdditionalAttributes">
+        @for (var i = 1; i <= SafeMax; i++)
+        {
+            var filled = i <= RoundedValue;
+            <Icon Name="star" Class="@StarClasses(filled)" />
+        }
+        @if (Count is { } count)
+        {
+            <span data-slot="rating-count" class="ms-1.5 text-xs text-muted-foreground tabular-nums">(@count)</span>
+        }
+        @ChildContent
+    </div>
+}
+
+@code {
+    [Parameter] public double Value { get; set; }
+    [Parameter] public int Max { get; set; } = 5;
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public string Size { get; set; } = "default";
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public bool Interactive { get; set; }
+    [Parameter] public string? AriaLabel { get; set; }
+
+    int SafeMax => Max < 1 ? 5 : Max;
+    double ClampedValue => Math.Clamp(Value, 0, SafeMax);
+    int RoundedValue => (int)Math.Round(ClampedValue, MidpointRounding.AwayFromZero);
+
+    string EffectiveAriaLabel => !string.IsNullOrWhiteSpace(AriaLabel)
+        ? AriaLabel
+        : Interactive
+            ? $"Rating out of {SafeMax}"
+            : $"{ClampedValue.ToString("0.#", CultureInfo.InvariantCulture)} out of {SafeMax} stars"
+              + (Count is { } count ? $", {count} reviews" : string.Empty);
+
+    string StarSizeClass => Size switch
+    {
+        "sm" => "size-3.5",
+        "lg" => "size-5",
+        _ => "size-4",
+    };
+
+    string StarClasses(bool filled) => Cn(
+        StarSizeClass,
+        "transition-colors",
+        filled
+            ? "fill-current text-amber-500 dark:text-amber-400"
+            : "text-muted-foreground/35");
+
+    const string Base = "inline-flex items-center gap-0.5 border-0 p-0";
+
+    string Classes => Cn(Base, Class);
+}

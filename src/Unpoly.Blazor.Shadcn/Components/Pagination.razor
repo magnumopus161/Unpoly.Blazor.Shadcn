@@ -1,8 +1,10 @@
 @inherits UiComponentBase
 
-<nav role="navigation" aria-label="pagination" data-slot="pagination"
+<nav role="navigation" aria-label="@AriaLabel" data-slot="pagination"
      class="@Classes" @attributes="AdditionalAttributes">@ChildContent</nav>
 
 @code {
+    [Parameter] public string AriaLabel { get; set; } = "pagination";
+
     string Classes => Cn("mx-auto flex w-full justify-center", Class);
 }

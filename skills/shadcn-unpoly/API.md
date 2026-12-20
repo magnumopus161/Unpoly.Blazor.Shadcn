@@ -246,6 +246,16 @@ renders `<a>` · `data-slot="badge"`
 | `Variant` | `string` | `"default"` |  |
 | `Href` | `string?` | — |  |
 
+## `<Banner>`
+renders `<div>` · `data-slot="banner"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Variant` | `string` | `"default"` |  |
+| `ActionsContent` | `RenderFragment?` | — |  |
+| `DismissKey` | `string?` | — |  |
+| `DismissLabel` | `string` | `"Dismiss"` |  |
+
 ## `<BentoCard>`
 `data-slot="card"`
 
@@ -295,7 +305,9 @@ renders `<a>` · `data-slot="bottom-nav-bar-item"`
 ## `<Breadcrumb>`
 renders `<nav>` · `data-slot="breadcrumb"`
 
-_No parameters of its own._
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `AriaLabel` | `string` | `"breadcrumb"` |  |
 
 ## `<BreadcrumbEllipsis>`
 renders `<span>` · `data-slot="breadcrumb-ellipsis"`
@@ -851,6 +863,18 @@ renders `<div>` · `data-slot="context-menu-trigger"`
 
 _No parameters of its own._
 
+## `<CopyButton>`
+renders `<button>` · `data-slot="copy-button"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Value` | `string` | `default!` |  |
+| `Label` | `string?` | — | **required** |
+| `CopiedLabel` | `string` | `"Copied"` |  |
+| `AriaLabel` | `string` | `"Copy"` |  |
+| `Variant` | `string` | `"outline"` |  |
+| `Size` | `string` | `"icon-sm"` |  |
+
 ## `<DatePicker>`
 renders `<input>` · `data-slot="date-picker"`
 
@@ -859,6 +883,23 @@ renders `<input>` · `data-slot="date-picker"`
 | `Name` | `string?` | — |  |
 | `Value` | `string?` | — |  |
 | `ValueChanged` | `EventCallback<string?>` | — |  |
+
+## `<DescriptionItem>`
+renders `<div>` · `data-slot="description-item"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Term` | `string` | `default!` |  |
+| `Value` | `string?` | — | **required** |
+| `Mono` | `bool` | — |  |
+
+## `<DescriptionList>`
+renders `<dl>` · `data-slot="description-list"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Orientation` | `string` | `"vertical"` |  |
+| `Columns` | `int` | `1` |  |
 
 ## `<Dialog>`
 renders `<dialog>` · `data-slot="dialog"`
@@ -1110,6 +1151,17 @@ _No parameters of its own._
 renders `<div>` · `data-slot="empty-icon"`
 
 _No parameters of its own._
+
+## `<EmptyState>`
+renders `<div>` · `data-slot="empty-state"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `IconName` | `string?` | — |  |
+| `Title` | `string` | `default!` | **required** |
+| `Description` | `string?` | — | **required** |
+| `PrimaryAction` | `RenderFragment?` | — |  |
+| `SecondaryAction` | `RenderFragment?` | — |  |
 
 ## `<EmptyTitle>`
 renders `<div>` · `data-slot="empty-title"`
@@ -1914,10 +1966,25 @@ renders `<span>` · `data-slot="number-ticker"`
 | `Prefix` | `string?` | — |  |
 | `Suffix` | `string?` | — |  |
 
+## `<PageHeader>`
+renders `<header>` · `data-slot="page-header"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Title` | `string` | `default!` |  |
+| `Description` | `string?` | — | **required** |
+| `Eyebrow` | `string?` | — |  |
+| `BreadcrumbContent` | `RenderFragment?` | — |  |
+| `BadgeContent` | `RenderFragment?` | — |  |
+| `ActionsContent` | `RenderFragment?` | — |  |
+| `Sticky` | `bool` | — |  |
+
 ## `<Pagination>`
 renders `<nav>` · `data-slot="pagination"`
 
-_No parameters of its own._
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `AriaLabel` | `string` | `"pagination"` |  |
 
 ## `<PaginationContent>`
 renders `<ul>` · `data-slot="pagination-content"`
@@ -2059,6 +2126,38 @@ renders `<div>` · `data-slot="qr-code"`
 | `ShowMargin` | `bool` | `true` |  |
 | `AriaLabel` | `string?` | — |  |
 
+## `<QuantityInput>`
+renders `<div>` · `data-slot="quantity-input"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Name` | `string?` | — |  |
+| `Id` | `string?` | — |  |
+| `Value` | `int` | `1` |  |
+| `Min` | `int` | `1` |  |
+| `Max` | `int?` | — |  |
+| `Step` | `int` | `1` |  |
+| `Disabled` | `bool` | — |  |
+| `Size` | `string` | `"default"` |  |
+| `DecrementLabel` | `string` | `"Decrease quantity"` |  |
+| `IncrementLabel` | `string` | `"Increase quantity"` |  |
+| `InputAriaLabel` | `string?` | `"Quantity"` |  |
+
+## `<RadioCard>`
+renders `<input>` · `data-slot="radio-card"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Name` | `string?` | — |  |
+| `Value` | `string?` | — |  |
+| `Checked` | `bool` | — |  |
+| `Multiple` | `bool` | — |  |
+| `Disabled` | `bool` | — |  |
+| `Title` | `string?` | — |  |
+| `Description` | `string?` | — |  |
+| `IconName` | `string?` | — |  |
+| `BadgeContent` | `RenderFragment?` | — |  |
+
 ## `<RadioGroup>`
 renders `<div>` · `data-slot="radio-group"`
 
@@ -2071,6 +2170,19 @@ renders `<input>` · `data-slot="radio-group-item"`
 |---|---|---|---|
 | `Checked` | `bool` | — |  |
 | `CheckedChanged` | `EventCallback<bool>` | — |  |
+
+## `<Rating>`
+renders `<fieldset>` · `data-slot="rating"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Value` | `double` | — |  |
+| `Max` | `int` | `5` |  |
+| `Count` | `int?` | — |  |
+| `Size` | `string` | `"default"` |  |
+| `Name` | `string?` | — |  |
+| `Interactive` | `bool` | — |  |
+| `AriaLabel` | `string?` | — |  |
 
 ## `<ResizableHandle>`
 renders `<div>` · `data-slot="resizable-handle"`
@@ -2132,6 +2244,28 @@ renders `<div>` · `data-slot="separator"`
 |---|---|---|---|
 | `Orientation` | `string` | `"horizontal"` |  |
 | `Decorative` | `bool` | `true` |  |
+
+## `<SettingRow>`
+renders `<div>` · `data-slot="setting-row"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Title` | `string` | `default!` |  |
+| `Description` | `string?` | — | **required** |
+| `For` | `string?` | — |  |
+| `Disabled` | `bool` | — |  |
+| `Layout` | `string` | `"inline"` |  |
+| `ControlContent` | `RenderFragment?` | — |  |
+
+## `<SettingSection>`
+renders `<section>` · `data-slot="setting-section"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Title` | `string` | `default!` |  |
+| `Description` | `string?` | — | **required** |
+| `Id` | `string?` | — |  |
+| `ActionsContent` | `RenderFragment?` | — |  |
 
 ## `<Sheet>`
 renders `<dialog>` · `data-slot="sheet"`
@@ -2392,6 +2526,29 @@ renders `<svg>` · `data-slot="spotlight"`
 |---|---|---|---|
 | `Fill` | `string` | `"currentColor"` |  |
 
+## `<StatCard>`
+renders `<a>` · `data-slot="stat-card"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Label` | `string` | `default!` |  |
+| `Value` | `string` | `default!` | **required** |
+| `Delta` | `string?` | — | **required** |
+| `DeltaTone` | `string` | `"neutral"` |  |
+| `Hint` | `string?` | — |  |
+| `IconName` | `string?` | — |  |
+| `Href` | `string?` | — |  |
+| `Size` | `string` | `"default"` |  |
+| `SparklineContent` | `RenderFragment?` | — |  |
+
+## `<StatusBadge>`
+renders `<span>` · `data-slot="status-badge"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `Tone` | `string` | `"neutral"` |  |
+| `Dot` | `bool` | `true` |  |
+
 ## `<Stepper>`
 renders `<div>` · `data-slot="stepper"`
 
@@ -2409,14 +2566,22 @@ renders `<div>` · `data-slot="steps"`
 | `Animated` | `bool` | — |  |
 
 ## `<StepsItem>`
-renders `<div>` · `data-slot="steps-item"`
+renders `<a>` · `data-slot="steps-item"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `Title` | `string?` | — |  |
 | `Description` | `string?` | — |  |
+| `Href` | `string?` | — |  |
 | `Status` | `StepsItemStatus` | `StepsItemStatus.Default` |  |
 | `IconContent` | `RenderFragment?` | — |  |
+
+## `<StickyActionBar>`
+renders `<div>` · `data-slot="sticky-action-bar"`
+
+| Parameter | Type | Default | |
+|---|---|---|---|
+| `AriaLabel` | `string` | `"Form actions"` |  |
 
 ## `<SubscriptionDetails>`
 renders `<section>` · `data-slot="subscription-details"`
@@ -2547,6 +2712,7 @@ renders `<div>` · `data-slot="timeline-item"`
 | `Title` | `string?` | — |  |
 | `Description` | `string?` | — |  |
 | `Time` | `string?` | — |  |
+| `DateTime` | `string?` | — |  |
 | `IconContent` | `RenderFragment?` | — |  |
 
 ## `<Toggle>`

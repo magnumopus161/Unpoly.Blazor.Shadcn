@@ -16,11 +16,8 @@
             <span class="size-2 rounded-full bg-current"></span>
         }
     </div>
-    @if (!IsLast)
-    {
-        <div data-slot="timeline-connector" class="@ConnectorClasses"></div>
-    }
-    <div class="flex flex-1 flex-col gap-1 pb-6">
+    <div data-slot="timeline-connector" aria-hidden="true" class="@ConnectorClasses"></div>
+    <div class="flex flex-1 flex-col gap-1 pb-6 group-last/timeline-item:pb-0">
         @if (Title is not null)
         {
             <span data-slot="timeline-title" class="text-sm font-medium leading-none">@Title</span>
@@ -31,7 +28,7 @@
         }
         @if (Time is not null)
         {
-            <time class="text-xs text-muted-foreground">@Time</time>
+            <time datetime="@DateTime" class="text-xs text-muted-foreground">@Time</time>
         }
         @ChildContent
     </div>
@@ -43,33 +40,34 @@
     [Parameter] public string? Title { get; set; }
     [Parameter] public string? Description { get; set; }
     [Parameter] public string? Time { get; set; }
+    [Parameter] public string? DateTime { get; set; }
     [Parameter] public RenderFragment? IconContent { get; set; }
 
     int Index => Parent?.IndexOf(this) ?? 0;
     bool IsActive => Parent is not null && Parent.ActiveIndex == Index;
     bool IsCompleted => Parent is not null && Parent.ActiveIndex > Index;
-    bool IsLast => Parent is null || Index == Parent.Items.Count - 1;
 
     protected override void OnInitialized() => Parent?.Register(this);
     public void Dispose() => Parent?.Unregister(this);
 
-    const string BaseItem = "relative flex gap-3";
+    const string BaseItem = "group/timeline-item relative flex gap-3";
 
     string DotClasses => Cn(
-        "grid size-7 shrink-0 place-items-center rounded-full border bg-background text-muted-foreground",
+        "relative z-10 grid size-7 shrink-0 place-items-center rounded-full border bg-background text-muted-foreground",
         IsActive ? "border-primary bg-primary text-primary-foreground shadow-sm" : null,
         IsActive && Parent?.Animated == true ? "animate-pulse" : null,
         IsCompleted ? "border-primary bg-primary text-primary-foreground" : null
     );
 
-    // The connector runs from this dot to the next one. Vertical: a line down the dot's centre
-    // (left-[13px] = (28px dot - 1px line) / 2). Horizontal: a line across, through the dot's
-    // vertical centre (top-3.5 = 28px / 2), from the dot's right edge to this item's right edge.
+    // Always rendered and hidden on the last item via CSS :last-child so single-pass static SSR
+    // draws connectors between every item instead of treating every item as the last while init runs.
+    // Vertical: down the dot's centre (left-[13px] = (28px dot - 1px line) / 2).
+    // Horizontal: across through the dot's vertical centre (top-3.5 = 28px / 2).
     string ConnectorClasses => Cn(
-        "absolute bg-border",
+        "absolute bg-border group-last/timeline-item:hidden",
         Parent?.IsHorizontal == true
-            ? "left-7 top-3.5 h-px w-[calc(100%-1.75rem)]"
-            : "left-[13px] top-7 h-[calc(100%-8px)] w-px",
+            ? "left-7 top-3.5 h-px w-[calc(100%-0.75rem)]"
+            : "left-[13px] top-7 h-[calc(100%-1.75rem)] w-px",
         IsCompleted ? "bg-primary" : null,
         Parent?.Animated == true && IsCompleted ? "transition-all duration-500" : null
     );

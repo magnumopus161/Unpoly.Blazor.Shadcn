@@ -4263,6 +4263,155 @@
     return () => root.removeEventListener('click', onButton)
   })
 
+  // QuantityInput — self-contained +/- number control with clamping and boundary disable sync.
+  shadcnCompiler('[data-slot="quantity-input"]', (root) => {
+    const input = root.querySelector('input[type="number"]')
+    if (!input) return
+    const minus = root.querySelector('[data-qty-minus]')
+    const plus = root.querySelector('[data-qty-plus]')
+
+    const bounds = () => ({
+      min: input.min === '' ? null : Number(input.min),
+      max: input.max === '' ? null : Number(input.max),
+      step: Number(input.step) > 0 ? Number(input.step) : 1,
+    })
+
+    const clamp = (value) => {
+      const { min, max } = bounds()
+      let next = Number.isFinite(value) ? value : (min ?? 0)
+      if (min !== null) next = Math.max(min, next)
+      if (max !== null) next = Math.min(max, next)
+      return next
+    }
+
+    const syncButtons = () => {
+      const { min, max } = bounds()
+      const current = Number(input.value)
+      if (minus) minus.disabled = input.disabled || (min !== null && Number.isFinite(current) && current <= min)
+      if (plus) plus.disabled = input.disabled || (max !== null && Number.isFinite(current) && current >= max)
+    }
+
+    const adjust = (dir) => {
+      if (input.disabled) return
+      const { step } = bounds()
+      const now = Number(input.value)
+      const base = Number.isFinite(now) ? now : (bounds().min ?? 0)
+      const next = clamp(base + dir * step)
+      if (next !== now) {
+        input.value = String(next)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+      syncButtons()
+    }
+
+    const onClick = (event) => {
+      const button = event.target.closest('button')
+      if (!button || button.disabled) return
+      if (button.hasAttribute('data-qty-plus')) adjust(1)
+      else if (button.hasAttribute('data-qty-minus')) adjust(-1)
+    }
+
+    const onInput = () => syncButtons()
+    const onChange = () => {
+      if (input.value !== '') {
+        const clamped = clamp(Number(input.value))
+        if (String(clamped) !== input.value) input.value = String(clamped)
+      }
+      syncButtons()
+    }
+
+    syncButtons()
+    root.addEventListener('click', onClick)
+    input.addEventListener('input', onInput)
+    input.addEventListener('change', onChange)
+    return () => {
+      root.removeEventListener('click', onClick)
+      input.removeEventListener('input', onInput)
+      input.removeEventListener('change', onChange)
+    }
+  })
+
+  // CopyButton — standalone clipboard button swapping icon/label/aria-label via data-copied.
+  shadcnCompiler('[data-slot="copy-button"]', (button) => {
+    let revert
+    const textEl = button.querySelector('[data-copy-text]')
+    const defaultLabel = button.dataset.copyLabel ?? (textEl ? textEl.textContent : '')
+    const copiedLabel = button.dataset.copiedLabel || 'Copied'
+    const defaultAria = button.dataset.defaultAriaLabel || button.getAttribute('aria-label') || 'Copy'
+
+    const onClick = async () => {
+      if (!navigator.clipboard?.writeText) return
+      const value = button.dataset.copyValue ?? ''
+      try {
+        await navigator.clipboard.writeText(value)
+      } catch {
+        return
+      }
+      button.dataset.copied = ''
+      button.setAttribute('aria-label', copiedLabel)
+      if (textEl) textEl.textContent = copiedLabel
+      clearTimeout(revert)
+      revert = setTimeout(() => {
+        delete button.dataset.copied
+        button.setAttribute('aria-label', defaultAria)
+        if (textEl) textEl.textContent = defaultLabel
+      }, 1500)
+    }
+
+    button.addEventListener('click', onClick)
+    return () => {
+      clearTimeout(revert)
+      button.removeEventListener('click', onClick)
+    }
+  })
+
+  // Banner — optional localStorage-backed dismissal; stays visible with JS off or blocked storage.
+  shadcnCompiler('[data-slot="banner"][data-dismiss-key]', (root) => {
+    const key = root.dataset.dismissKey
+    if (!key) return
+    const storageKey = 'shadcn-banner-dismissed:' + key
+    try {
+      if (window.localStorage?.getItem(storageKey) === '1') {
+        root.hidden = true
+        return
+      }
+    } catch { }
+
+    const button = root.querySelector('[data-banner-dismiss]')
+    if (!button) return
+    const onDismiss = () => {
+      try {
+        window.localStorage?.setItem(storageKey, '1')
+      } catch { }
+      root.hidden = true
+    }
+
+    button.addEventListener('click', onDismiss)
+    return () => button.removeEventListener('click', onDismiss)
+  })
+
+  // Rating (interactive) — syncs data-filled on stars 1..selected when the radio selection changes.
+  shadcnCompiler('[data-slot="rating"][data-interactive]', (root) => {
+    const labels = [...root.querySelectorAll('[data-rating-star]')]
+    if (!labels.length) return
+
+    const sync = () => {
+      const checked = root.querySelector('input[type="radio"]:checked')
+      const selected = checked ? Number(checked.value) : 0
+      labels.forEach((label) => {
+        const input = label.querySelector('input[type="radio"]')
+        const val = input ? Number(input.value) : 0
+        if (selected > 0 && val <= selected) label.dataset.filled = 'true'
+        else delete label.dataset.filled
+      })
+    }
+
+    sync()
+    root.addEventListener('change', sync)
+    return () => root.removeEventListener('change', sync)
+  })
+
   // =============================================================================================
   // FileUpload — a drop zone that posts the file and keeps the URL
   // =============================================================================================

@@ -1,0 +1,41 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: single term/value pair inside a <DescriptionList>. *@
+
+<div data-slot="description-item"
+     class="@Classes"
+     @attributes="AdditionalAttributes">
+    <dt data-slot="description-term" class="@TermClasses">@Term</dt>
+    <dd data-slot="description-value" class="@ValueClasses">
+        @if (Value is not null)
+        {
+            @Value
+        }
+        @ChildContent
+    </dd>
+</div>
+
+@code {
+    [CascadingParameter] public DescriptionList? Parent { get; set; }
+
+    [Parameter, EditorRequired] public string Term { get; set; } = default!;
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public bool Mono { get; set; }
+
+    bool IsHorizontal => Parent?.IsHorizontal == true;
+
+    string Classes => Cn(
+        IsHorizontal
+            ? "flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+            : "flex min-w-0 flex-col gap-1",
+        Class);
+
+    string TermClasses => IsHorizontal
+        ? "shrink-0 text-control text-muted-foreground"
+        : "text-xs font-medium text-muted-foreground";
+
+    string ValueClasses => Cn(
+        "min-w-0 break-words text-control font-medium text-foreground",
+        IsHorizontal ? "sm:text-end" : null,
+        Mono ? "font-mono tabular-nums" : null);
+}

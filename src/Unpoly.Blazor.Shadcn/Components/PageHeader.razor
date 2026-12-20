@@ -1,0 +1,73 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: consistent page header for list, detail, and settings screens.
+   Composes breadcrumbs, eyebrow, heading, optional badge, description, trailing actions,
+   and an optional child slot (such as tabs or a toolbar). *@
+
+<header data-slot="page-header"
+        data-sticky="@(Sticky ? "true" : null)"
+        class="@Classes"
+        @attributes="AdditionalAttributes">
+    @if (BreadcrumbContent is not null)
+    {
+        <div data-slot="page-header-breadcrumb" class="min-w-0">
+            @BreadcrumbContent
+        </div>
+    }
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0 flex-1 space-y-1">
+            @if (!string.IsNullOrWhiteSpace(Eyebrow))
+            {
+                <p data-slot="page-header-eyebrow" class="text-xs font-medium uppercase tracking-wider text-muted-foreground">@Eyebrow</p>
+            }
+
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 data-slot="page-header-title" class="min-w-0 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">@Title</h1>
+                @if (BadgeContent is not null)
+                {
+                    <div data-slot="page-header-badge" class="inline-flex shrink-0 items-center gap-1.5">
+                        @BadgeContent
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Description))
+            {
+                <p data-slot="page-header-description" class="max-w-3xl text-control text-muted-foreground">@Description</p>
+            }
+        </div>
+
+        @if (ActionsContent is not null)
+        {
+            <div data-slot="page-header-actions" class="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+                @ActionsContent
+            </div>
+        }
+    </div>
+
+    @if (ChildContent is not null)
+    {
+        <div data-slot="page-header-content" class="min-w-0">
+            @ChildContent
+        </div>
+    }
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? Eyebrow { get; set; }
+    [Parameter] public RenderFragment? BreadcrumbContent { get; set; }
+    [Parameter] public RenderFragment? BadgeContent { get; set; }
+    [Parameter] public RenderFragment? ActionsContent { get; set; }
+    [Parameter] public bool Sticky { get; set; }
+
+    const string Base = "flex flex-col gap-3";
+
+    string StickyClass => Sticky
+        ? "sticky top-0 z-20 -mx-4 border-b border-border bg-background/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6"
+        : string.Empty;
+
+    string Classes => Cn(Base, StickyClass, Class);
+}

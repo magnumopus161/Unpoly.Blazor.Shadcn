@@ -1,0 +1,59 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: single preference row inside a SettingSection. Supports inline toggle layout
+   (label/description at start, control at end) and stacked field layout. *@
+
+<div data-slot="setting-row"
+     data-layout="@Layout"
+     data-disabled="@(Disabled ? "true" : null)"
+     class="@Classes"
+     @attributes="AdditionalAttributes">
+    <div class="min-w-0 space-y-0.5">
+        @if (!string.IsNullOrWhiteSpace(For))
+        {
+            <label for="@For" class="text-control font-medium leading-none text-foreground">@Title</label>
+        }
+        else
+        {
+            <div class="text-control font-medium leading-none text-foreground">@Title</div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <p class="text-xs leading-relaxed text-muted-foreground">@Description</p>
+        }
+    </div>
+
+    @if (ControlContent is not null || ChildContent is not null)
+    {
+        <div data-slot="setting-row-control" class="@ControlClasses">
+            @ControlContent
+            @ChildContent
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = default!;
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? For { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string Layout { get; set; } = "inline";
+    [Parameter] public RenderFragment? ControlContent { get; set; }
+
+    bool IsStacked => Layout.Equals("stacked", StringComparison.OrdinalIgnoreCase);
+
+    const string Base = "min-w-0 py-4";
+
+    string LayoutClass => IsStacked
+        ? "flex flex-col gap-2.5"
+        : "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6";
+
+    string ControlClasses => IsStacked
+        ? "min-w-0 w-full"
+        : "flex shrink-0 flex-wrap items-center gap-2 sm:justify-end";
+
+    string DisabledClass => Disabled ? "opacity-60" : string.Empty;
+
+    string Classes => Cn(Base, LayoutClass, DisabledClass, Class);
+}

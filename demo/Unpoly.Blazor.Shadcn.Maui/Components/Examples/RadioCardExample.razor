@@ -1,0 +1,15 @@
+<RadioGroup Class="grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+    <RadioCard Name="pay-method"
+               Value="cod"
+               Title="Cash on delivery"
+               Description="Pay the courier when your package arrives."
+               IconName="banknote"
+               Checked="true">
+        <BadgeContent><StatusBadge Tone="success" Dot="false">Default</StatusBadge></BadgeContent>
+    </RadioCard>
+    <RadioCard Name="pay-method"
+               Value="bank"
+               Title="Bank transfer"
+               Description="Pay via QR code or account number."
+               IconName="credit-card" />
+</RadioGroup>

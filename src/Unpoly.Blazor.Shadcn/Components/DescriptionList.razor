@@ -1,0 +1,32 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: semantic description list (<dl>) for order, customer, and invoice summaries. *@
+
+<dl data-slot="description-list"
+    data-orientation="@Orientation"
+    data-columns="@Columns"
+    class="@Classes"
+    @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</dl>
+
+@code {
+    [Parameter] public string Orientation { get; set; } = "vertical";
+    [Parameter] public int Columns { get; set; } = 1;
+
+    internal bool IsHorizontal => Orientation.Equals("horizontal", StringComparison.OrdinalIgnoreCase);
+
+    string LayoutClass => IsHorizontal
+        ? "flex flex-col divide-y divide-border"
+        : Columns switch
+        {
+            2 => "grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2",
+            3 => "grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3",
+            4 => "grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4",
+            _ => "grid grid-cols-1 gap-y-4",
+        };
+
+    string Classes => Cn("min-w-0", LayoutClass, Class);
+}

@@ -1,0 +1,65 @@
+@inherits UiComponentBase
+
+@* Beyond shadcn: selectable option card backed by a real <input type="radio"> or
+   <input type="checkbox">. Uses CSS :has(:checked) so selection styling works JS-off and
+   posts natively with forms. *@
+
+<label data-slot="radio-card"
+       data-disabled="@(Disabled ? "true" : null)"
+       class="@Classes"
+       @attributes="AdditionalAttributes">
+    <input type="@(Multiple ? "checkbox" : "radio")"
+           name="@Name"
+           value="@Value"
+           checked="@Checked"
+           disabled="@Disabled"
+           class="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-none" />
+
+    @if (!string.IsNullOrWhiteSpace(IconName))
+    {
+        <span class="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground" aria-hidden="true">
+            <Icon Name="@IconName" Class="size-4" />
+        </span>
+    }
+
+    <span class="min-w-0 flex-1 space-y-1">
+        @if (!string.IsNullOrWhiteSpace(Title) || BadgeContent is not null)
+        {
+            <span class="flex flex-wrap items-center justify-between gap-2">
+                @if (!string.IsNullOrWhiteSpace(Title))
+                {
+                    <span data-slot="radio-card-title" class="text-control font-medium leading-tight text-foreground">@Title</span>
+                }
+                @if (BadgeContent is not null)
+                {
+                    <span data-slot="radio-card-badge" class="inline-flex shrink-0 items-center gap-1">@BadgeContent</span>
+                }
+            </span>
+        }
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <span data-slot="radio-card-description" class="block text-xs leading-relaxed text-muted-foreground">@Description</span>
+        }
+        @ChildContent
+    </span>
+</label>
+
+@code {
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public bool Checked { get; set; }
+    [Parameter] public bool Multiple { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? IconName { get; set; }
+    [Parameter] public RenderFragment? BadgeContent { get; set; }
+
+    const string Base =
+        "flex w-full cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 text-card-foreground " +
+        "transition-colors hover:bg-accent/40 has-[:checked]:border-primary has-[:checked]:bg-primary/5 " +
+        "has-[:focus-visible]:border-ring has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 " +
+        "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50";
+
+    string Classes => Cn(Base, Class);
+}

@@ -1,0 +1,99 @@
+@using System.Globalization
+@inherits UiComponentBase
+
+@* Beyond shadcn: accessible self-contained quantity / numeric stepper control.
+   Unlike <Stepper> (which only styles raw child markup), this renders the real buttons and
+   native <input type="number"> so carts and forms share one contract and still work JS-off. *@
+
+<div data-slot="quantity-input"
+     data-size="@Size"
+     data-disabled="@(Disabled ? "true" : null)"
+     class="@Classes"
+     @attributes="AdditionalAttributes">
+    <button type="button"
+            data-qty-minus
+            aria-label="@DecrementLabel"
+            disabled="@(Disabled || IsAtMin)"
+            class="@ButtonClasses">
+        <Icon Name="minus" Class="size-3.5" />
+    </button>
+
+    <input type="number"
+           id="@Id"
+           name="@Name"
+           value="@ValueText"
+           min="@MinText"
+           max="@MaxText"
+           step="@StepText"
+           disabled="@Disabled"
+           inputmode="numeric"
+           aria-label="@InputAriaLabel"
+           class="@InputClasses" />
+
+    <button type="button"
+            data-qty-plus
+            aria-label="@IncrementLabel"
+            disabled="@(Disabled || IsAtMax)"
+            class="@ButtonClasses">
+        <Icon Name="plus" Class="size-3.5" />
+    </button>
+</div>
+
+@code {
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public int Value { get; set; } = 1;
+    [Parameter] public int Min { get; set; } = 1;
+    [Parameter] public int? Max { get; set; }
+    [Parameter] public int Step { get; set; } = 1;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string Size { get; set; } = "default";
+    [Parameter] public string DecrementLabel { get; set; } = "Decrease quantity";
+    [Parameter] public string IncrementLabel { get; set; } = "Increase quantity";
+    [Parameter] public string? InputAriaLabel { get; set; } = "Quantity";
+
+    int SafeStep => Step <= 0 ? 1 : Step;
+    bool IsAtMin => Value <= Min;
+    bool IsAtMax => Max is { } max && Value >= max;
+
+    string ValueText => Value.ToString(CultureInfo.InvariantCulture);
+    string MinText => Min.ToString(CultureInfo.InvariantCulture);
+    string? MaxText => Max?.ToString(CultureInfo.InvariantCulture);
+    string StepText => SafeStep.ToString(CultureInfo.InvariantCulture);
+
+    const string Base =
+        "inline-flex items-stretch overflow-hidden rounded-md border border-input bg-transparent shadow-xs " +
+        "transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 " +
+        "has-[:disabled]:opacity-50";
+
+    string SizeClass => Size switch
+    {
+        "sm" => "h-8",
+        "lg" => "h-10",
+        _ => "h-control",
+    };
+
+    string ButtonClasses => Cn(
+        "grid shrink-0 place-items-center text-muted-foreground transition-colors " +
+        "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground " +
+        "focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent",
+        Size switch
+        {
+            "sm" => "w-8",
+            "lg" => "w-10",
+            _ => "w-9",
+        });
+
+    string InputClasses => Cn(
+        "min-w-0 border-x border-input bg-transparent text-center text-control font-medium tabular-nums outline-none " +
+        "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none " +
+        "disabled:cursor-not-allowed",
+        Size switch
+        {
+            "sm" => "w-10",
+            "lg" => "w-14",
+            _ => "w-12",
+        });
+
+    string Classes => Cn(Base, SizeClass, Class);
+}

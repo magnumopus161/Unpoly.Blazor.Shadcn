@@ -1528,3 +1528,25 @@ up-cover up-cover-dismiss:focus-visible {
     [data-canvas-view-controls] { justify-content:flex-end; }
     [data-mask-toolbar] { grid-template-columns:minmax(0,1fr); grid-template-areas:"mode" "history" "settings" "export"; }
 }
+
+/* Fallback-styled <select> stays 1x1 when ui.js hides it with .sr-only, regardless of utility order. */
+select[data-slot="select"].sr-only {
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    border-width: 0;
+}
+
+/* Standalone CopyButton swaps copy/check icons via data-copied set by ui.js. */
+[data-slot="copy-button"][data-copied] [data-copy-icon] { display: none; }
+[data-slot="copy-button"][data-copied] [data-copied-icon] { display: inline-block; }
+
+/* Interactive Rating keeps stars 1..selected filled when ui.js updates data-filled on change. */
+[data-slot="rating"][data-interactive] [data-rating-star][data-filled="true"] svg {
+    fill: currentColor;
+    color: var(--chart-4, #f59e0b);
+}
+[data-slot="rating"][data-interactive] [data-rating-star]:not([data-filled="true"]) svg {
+    fill: none;
+    color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+}
