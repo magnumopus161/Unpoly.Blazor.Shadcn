@@ -12,7 +12,7 @@
     <PackageTags>blazor;shadcn;echarts;charts;unpoly;ssr;tailwind</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/chicuong2k3/Unpoly.Blazor.Shadcn</RepositoryUrl>
+    <RepositoryUrl>https://github.com/magnumopus161/Unpoly.Blazor.Shadcn</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>

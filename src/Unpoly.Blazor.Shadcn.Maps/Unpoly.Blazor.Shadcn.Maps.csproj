@@ -11,7 +11,7 @@
     <PackageTags>blazor;shadcn;map;maplibre;unpoly;ssr;tailwind</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/chicuong2k3/Unpoly.Blazor.Shadcn</RepositoryUrl>
+    <RepositoryUrl>https://github.com/magnumopus161/Unpoly.Blazor.Shadcn</RepositoryUrl>
   </PropertyGroup>
   <ItemGroup>
     <!-- Only Components/CompilerServices/Rendering/Web namespaces are used, verified from the

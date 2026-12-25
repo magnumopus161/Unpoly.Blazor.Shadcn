@@ -22,7 +22,7 @@ If any one is false, choose something else.
 |---|---|
 | Blazor static SSR | Razor renders HTML once per request. No client event handlers, no circuit, no WebAssembly. [Docs](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes) |
 | [Unpoly](https://unpoly.com) | One JavaScript file. Links and forms call the server, take the targeted HTML fragment (`up-target`) and swap it into the page. Includes overlays, history, server-side validation, polling and optimistic previews. |
-| [Unpoly.Blazor](https://github.com/chicuong2k3/Unpoly.Blazor) | Server-side adapter: reads and writes the `X-Up-*` headers, and `<UpChrome>` skips the page shell when only a fragment is wanted. |
+| [Unpoly.Blazor](https://github.com/magnumopus161/Unpoly.Blazor) | Server-side adapter: reads and writes the `X-Up-*` headers, and `<UpChrome>` skips the page shell when only a fragment is wanted. |
 | Unpoly.Blazor.Shadcn | A port of shadcn/ui to Razor. What Radix does in React is done here by native elements (`<dialog>`, `<details>`, `[popover]`) or by `ui.js`. |
 
 ### Maturity, plainly
@@ -30,8 +30,7 @@ If any one is false, choose something else.
 - **Unpoly**: MIT, no dependencies, current release 3.15.0 ([install](https://unpoly.com/learn/install)).
   Its community is far smaller than React's.
 - **Unpoly.Blazor**: version 0.1.0, 0 stars on GitHub, no community beyond the author. Package
-  0.1.0 bundles Unpoly **3.14.3**, one release behind upstream. The link
-  `chicuong2k3/Unpoly.Blazor` currently redirects to `magnumopus161/Unpoly.Blazor`.
+  0.1.0 bundles Unpoly **3.14.3**, one release behind upstream.
 - **Unpoly.Blazor.Shadcn**: started 2026-08-28, less than four months old. It is source you copy
   or add as a submodule, not a NuGet package with a compatibility promise.
 
