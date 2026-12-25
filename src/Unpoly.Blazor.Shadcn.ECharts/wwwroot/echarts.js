@@ -153,7 +153,7 @@
       s.src = '_content/Unpoly.Blazor.Shadcn.ECharts/echarts/echarts.min.js'
       s.defer = true
       s.onload = resolve
-      s.onerror = function () { console.warn('[echarts] failed to load echarts.min.js'); reject() }
+      s.onerror = function () { console.warn('[echarts] failed to load echarts.min.js'); echartsLoading = null; s.remove(); reject() }
       document.head.appendChild(s)
     })
     return echartsLoading
@@ -175,7 +175,7 @@
       s.src = src
       s.defer = true
       s.onload = resolve
-      s.onerror = function () { console.warn('[echarts] failed to load plugin', src); reject() }
+      s.onerror = function () { console.warn('[echarts] failed to load plugin', src); delete pluginLoaded[src]; s.remove(); reject() }
       document.head.appendChild(s)
     })
     return pluginLoaded[src]
@@ -200,7 +200,7 @@
 
   function ensurePlugins(opts) {
     var needed = detectPlugins(opts)
-    var pending = needed.map(function (t) { return PLUGIN_SOURCES[t] }).filter(function (src, idx, arr) { return arr.indexOf(src) === idx && !pluginLoaded[src] })
+    var pending = needed.map(function (t) { return PLUGIN_SOURCES[t] }).filter(function (src, idx, arr) { return arr.indexOf(src) === idx })
     return pending.reduce(function (chain, src) { return chain.then(function () { return loadScript(src) }) }, Promise.resolve())
   }
 
@@ -251,13 +251,19 @@
     }
   }
 
-  up.compiler('[data-echarts]', function (el) {
+  // Unpoly's compiler, or the driver ui.js offers a host that has no Unpoly.
+  var compiler = window.up && window.up.compiler ? window.up.compiler : window.shadcnCompiler
+  if (!compiler) { console.warn('[echarts] load Unpoly or ui.js before echarts.js'); return }
+
+  compiler('[data-echarts]', function (el) {
     var theme = el.dataset.theme && el.dataset.theme !== 'default' ? el.dataset.theme : null
     var autoResize = el.dataset.autoResize !== '0'
     var chart = null
+    var disposed = false
 
     function ensureChart() {
-      if (chart || typeof echarts === 'undefined') return
+      // disposed: the element can leave the page while the library is still downloading.
+      if (disposed || chart || typeof echarts === 'undefined') return
       chart = echarts.init(el, theme, { renderer: 'canvas', useDirtyRect: false })
       apply()
     }
@@ -338,7 +344,7 @@
           // a swap may change the series type; make sure any needed plugin is
           // loaded before setOption, else the type is unknown and it throws.
           var mopts = parsedOptions(el)
-          var missing = detectPlugins(mopts).map(function (t) { return PLUGIN_SOURCES[t] }).filter(function (src) { return !pluginLoaded[src] })
+          var missing = detectPlugins(mopts).map(function (t) { return PLUGIN_SOURCES[t] })
           if (missing.length) {
             missing.reduce(function (chain, src) { return chain.then(function () { return loadScript(src) }) }, Promise.resolve()).then(apply)
           } else {
@@ -352,7 +358,19 @@
 
     // Theme changes: the demo toggles .dark and data-theme on <html> via
     // localStorage. Re-apply so colours re-resolve against the new vars.
-    var themeMo = new MutationObserver(apply)
+    // Only a theme change: a scroll lock writes <html style> too, and a re-apply with notMerge
+    // throws away the reader's zoom and legend choices.
+    function themeKey() {
+      var root = document.documentElement
+      var style = (root.getAttribute('style') || '').replace(/(overflow|scrollbar-gutter)[^;]*;?/g, '').trim()
+      return root.className + '|' + (root.dataset.theme || '') + '|' + style
+    }
+    var lastTheme = themeKey()
+    var themeMo = new MutationObserver(function () {
+      if (lastTheme === themeKey()) return
+      lastTheme = themeKey()
+      apply()
+    })
     themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] })
 
     var ro = null
@@ -378,6 +396,7 @@
     }
 
     return function () {
+      disposed = true
       mo.disconnect()
       themeMo.disconnect()
       if (gate) { gate.disconnect(); gate = null }

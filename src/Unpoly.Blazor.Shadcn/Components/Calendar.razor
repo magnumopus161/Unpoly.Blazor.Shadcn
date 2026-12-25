@@ -27,7 +27,7 @@
    better still. This is for when the month has to be visible — availability, a booking grid,
    anything where the shape of the month is the information. *@
 
-<div id="@ElementId" data-slot="calendar" data-mode="@Mode" data-month="@First.ToString("yyyy-MM")"
+<div id="@ElementId" data-slot="calendar" data-mode="@Mode" data-month="@First.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)"
      data-months="@Months" class="@Classes" @attributes="AdditionalAttributes">
     @* Two links to two real URLs, not two buttons and a state variable — so a month is
        bookmarkable, the back button moves through months, and it all works before any JavaScript
@@ -140,7 +140,7 @@
                                         <label aria-current="@(d == Today ? "date" : null)"
                                                class="@DayClasses(d, disabled)">
                                             <input type="@(Mode == "range" ? "checkbox" : "radio")"
-                                                   name="@Name" value="@d.ToString("yyyy-MM-dd")"
+                                                   name="@Name" value="@d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
                                                    class="sr-only peer" checked="@IsChecked(d)"
                                                    disabled="@disabled" @onchange="@(() => DateSelected.InvokeAsync(d))" />
                                             <span class="num">@d.Day</span>

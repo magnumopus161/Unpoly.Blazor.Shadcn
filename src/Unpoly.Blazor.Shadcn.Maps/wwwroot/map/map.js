@@ -13,7 +13,7 @@
     }
     maplibreLoading = new Promise(function (res, rej) {
       var s = document.createElement('script'); s.src = cdn; s.defer = true;
-      s.onload = res; s.onerror = function(){ console.warn('[map] failed to load '+cdn); rej() };
+      s.onload = res; s.onerror = function(){ console.warn('[map] failed to load '+cdn); maplibreLoading = null; s.remove(); rej() };
       document.head.appendChild(s)
     })
     return maplibreLoading
@@ -29,7 +29,11 @@
     return raw
   }
 
-  up.compiler('[data-slot="map"][data-map]', function (el) {
+  // Unpoly's compiler, or the driver ui.js offers a host that has no Unpoly.
+  var compiler = window.up && window.up.compiler ? window.up.compiler : window.shadcnCompiler
+  if (!compiler) { console.warn('[map] load Unpoly or ui.js before map.js'); return }
+
+  compiler('[data-slot="map"][data-map]', function (el) {
     var container = el.querySelector('[data-map-container]')
     if (!container) return
 
@@ -38,8 +42,10 @@
     var zoom = parseFloat(el.dataset.zoom || '12')
     var interactive = el.dataset.interactive !== 'false'
     var map = null
+    var disposed = false
 
     function build() {
+      if (disposed) return
       if (typeof maplibregl === 'undefined' || !container) return
       if (map) { try { map.remove() } catch (_) {} }
       map = new maplibregl.Map({
@@ -79,6 +85,7 @@
     mo.observe(el, { attributes: true, attributeFilter: ['data-center-lat','data-center-lng','data-zoom','data-style'] })
 
     return function () {
+      disposed = true
       mo.disconnect()
       if (map) try { map.remove(); } catch (_) {}
       map = null

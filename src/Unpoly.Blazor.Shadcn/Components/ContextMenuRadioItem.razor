@@ -11,7 +11,7 @@
        The real input stays for the form, unseen. *@
     <span class="pointer-events-none absolute end-2 flex size-4 items-center justify-center">
         <input type="radio" name="@Name" value="@Value" checked="@Checked"
-               disabled="@Disabled" class="peer sr-only" />
+               disabled="@Disabled" class="peer sr-only" tabindex="-1" aria-hidden="true" />
         <span class="size-2 rounded-full bg-current opacity-0 peer-checked:opacity-100"></span>
     </span>
     @ChildContent

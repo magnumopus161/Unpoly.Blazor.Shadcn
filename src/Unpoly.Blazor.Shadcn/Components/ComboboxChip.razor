@@ -6,7 +6,7 @@
 <span data-slot="combobox-chip" data-value="@Value" class="@Classes"
       @attributes="AdditionalAttributes">
     @ChildContent
-    <input type="hidden" name="@Name" value="@Value" />
+    <input type="hidden" name="@Name" value="@Value" data-combobox-value />
     <ComboboxChipRemove Label="@($"Remove {Label ?? Value}")" />
 </span>
 

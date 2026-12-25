@@ -1,7 +1,7 @@
 @inherits UiComponentBase
 
-<div data-slot="progress" role="progressbar" aria-valuemin="0" aria-valuemax="@Max"
-     aria-valuenow="@Clamped" class="@Classes" @attributes="AdditionalAttributes">
+<div data-slot="progress" role="progressbar" aria-valuemin="0" aria-valuemax="@Max.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+     aria-valuenow="@Clamped.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="@Classes" @attributes="AdditionalAttributes">
     <div data-slot="progress-indicator" class="bg-primary h-full w-full flex-1 transition-all"
          style="transform: translateX(-@(Offset)%)"></div>
 </div>

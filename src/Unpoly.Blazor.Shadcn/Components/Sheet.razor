@@ -7,7 +7,7 @@
    showModal() gives the focus trap, the inert background, Escape and the top layer, so the
    Portal and Overlay shadcn needs have no counterpart here. *@
 
-<dialog id="@Id" data-slot="sheet" data-side="@Side" data-dismissable="@Dismissable">
+<dialog id="@Id" data-slot="sheet" data-side="@Side" data-dismissable="@(Dismissable ? "true" : "false")">
     <div data-slot="sheet-content" class="@Classes" @attributes="AdditionalAttributes">
         @ChildContent
         @if (ShowCloseButton)

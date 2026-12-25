@@ -54,6 +54,18 @@
   // a bail is retried, not lost.
   const usingUnpoly = typeof window.up !== 'undefined' && typeof window.up.compiler === 'function'
 
+  // Declared up here: without Unpoly a compiler runs as soon as it is registered, and one
+  // calling a const declared further down takes the whole file with it.
+  const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+  // A trigger's target, looked for in the trigger's own overlay first: an overlay repeating the
+  // root page's markup repeats its ids, and getElementById answers with the root page's one.
+  const byId = (id, origin) => {
+    if (!id) return null
+    const layer = origin?.closest?.('up-modal, up-drawer, up-popup, up-cover')
+    return layer?.querySelector('#' + CSS.escape(id)) ?? document.getElementById(id)
+  }
+
   // Compilers keyed by the selector string they were registered with, plus a WeakMap of the
   // elements each compiler already owns (so the same element is not compiled twice).
   const compilerRegistry = new Map()
@@ -74,7 +86,8 @@
     // In the hybrid host there is no `up.on` channel. The two events this library listens for
     // are dispatched on the global window by whichever code owns the underlying feature; the
     // handler here is registered on `document` so it works for both `window` and any target.
-    document.addEventListener(name, (e) => handler(e.detail ?? e), true)
+    // On window, whose capture phase also sees everything dispatched on document.
+    window.addEventListener(name, (e) => handler(e.detail ?? e), true)
   }
 
   // Run one compiler on one element. Returns true if it produced a teardown (it "took" the
@@ -183,7 +196,7 @@
       }
       const waitExisting = new Promise((resolve, reject) => {
         existing.addEventListener('load', () => { loaded.add(src); loading.delete(src); resolve() }, { once: true })
-        existing.addEventListener('error', (err) => { loading.delete(src); reject(err) }, { once: true })
+        existing.addEventListener('error', (err) => { loading.delete(src); existing.remove(); reject(err) }, { once: true })
       })
       loading.set(src, waitExisting)
       return waitExisting
@@ -193,7 +206,8 @@
       s.src = src
       s.defer = true
       s.onload = () => { loaded.add(src); loading.delete(src); resolve() }
-      s.onerror = () => { loading.delete(src); reject() }
+      // A failed tag left in the head would be found as `existing` and waited on for ever.
+      s.onerror = () => { loading.delete(src); s.remove(); reject(new Error('failed to load ' + src)) }
       document.head.appendChild(s)
     })
     loading.set(src, promise)
@@ -494,7 +508,9 @@
   toast.warning = (text, o) => toast(text, { ...o, type: 'warning' })
   toast.loading = (text, o) => toast(text, { ...o, type: 'loading', duration: o?.duration ?? -1 })
 
-  shadcnOn('sonner:toast', (event) => toast(event.text, { type: event.flavor || event.type || 'success' }))
+  shadcnOn('sonner:toast', (event) => toast(event.text, {
+    type: event.flavor || (event.type === 'sonner:toast' ? undefined : event.type) || 'success',
+  }))
   // The cart event carries its own wording and predates the toast channel.
   shadcnOn('cart:changed', (event) => toast(event.text))
 
@@ -557,6 +573,8 @@
     'bg-background rounded-lg border p-6 shadow-lg w-[min(28rem,calc(100vw-2rem))] ' +
     'flex flex-col gap-4'
 
+  let dialogSeq = 0
+
   function alertDialog(message, options = {}) {
     const confirmText = options.confirmText ?? config().confirmText ?? 'OK'
     const cancelText = options.cancelText ?? config().cancelText ?? 'Cancel'
@@ -573,6 +591,9 @@
       const title = el('p', 'text-muted-foreground text-sm', { textContent: message })
       title.dataset.slot = 'alert-dialog-description'
       header.append(title)
+      title.id = 'ask-message-' + (++dialogSeq)
+      dialog.setAttribute('role', 'alertdialog')
+      dialog.setAttribute('aria-labelledby', title.id)
 
       const footer = el('div', 'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end')
       footer.dataset.slot = 'alert-dialog-footer'
@@ -622,8 +643,15 @@
       }
     }
 
+    // [up-instant] follows on mousedown, long before there is a click to hold back.
+    const onMouseDown = (event) => { if (!element.dataset.asked) event.stopImmediatePropagation() }
+
+    element.addEventListener('mousedown', onMouseDown, true)
     element.addEventListener('click', onClick, true)
-    return () => element.removeEventListener('click', onClick, true)
+    return () => {
+      element.removeEventListener('mousedown', onMouseDown, true)
+      element.removeEventListener('click', onClick, true)
+    }
   })
 
   // =============================================================================================
@@ -639,7 +667,7 @@
             + '[data-slot="alert-dialog-trigger"], '
             + '[data-slot="attachment-trigger"][data-target]', (trigger) => {
     const open = (event) => {
-      const target = document.getElementById(trigger.dataset.target)
+      const target = byId(trigger.dataset.target, trigger)
       if (!target) return
       event.preventDefault()
       showDialog(target)
@@ -708,6 +736,47 @@
   // element IS the backdrop area, so a click whose target is the dialog itself — rather than
   // the panel inside it — landed outside. A non-dismissable dialog must be answered: neither
   // the backdrop nor Escape closes it, only its buttons.
+  // Unpoly dismisses the overlay on Escape. Pressed inside a modal dialog or an open popover of
+  // ours, the key is theirs: it stops here, and the platform still closes them.
+  shadcnCompiler('dialog[data-slot], [popover][data-slot]', (element) => {
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      const ownsIt = element.hasAttribute('popover')
+        ? element.matches(':popover-open')
+        : element.hasAttribute('open') && element.dataset.modal !== 'false'
+      if (ownsIt) event.stopPropagation()
+    }
+    // A popover's trigger keeps focus until the panel takes it, and can be tabbed back to.
+    const heard = [element]
+    if (element.hasAttribute('popover') && element.id) {
+      heard.push(...document.querySelectorAll(`[popovertarget="${CSS.escape(element.id)}"]`))
+    }
+    for (const node of heard) node.addEventListener('keydown', onKey)
+    return () => { for (const node of heard) node.removeEventListener('keydown', onKey) }
+  })
+
+  if (usingUnpoly) {
+    // A native modal dialog sits in the top layer, above any overlay opened after it.
+    window.up.on('up:layer:open', () => {
+      for (const dialog of document.querySelectorAll('dialog[data-slot][open]'))
+        if (dialog.dataset.modal !== 'false') closeDialog(dialog)
+    })
+    // The date picker renders on <body>; without this a popup overlay reads a click in it as
+    // a click outside, and closes.
+    window.up.layer?.config?.foreignOverlaySelectors?.push('.air-datepicker')
+  }
+
+  // The title and description are already on screen; this is what connects them to the dialog.
+  shadcnCompiler('dialog[data-slot]', (dialog) => {
+    if (dialog.dataset.slot === 'alert-dialog') dialog.setAttribute('role', 'alertdialog')
+    for (const [suffix, attribute] of [['title', 'aria-labelledby'], ['description', 'aria-describedby']]) {
+      const part = dialog.querySelector(`[data-slot$="-${suffix}"]`)
+      if (!part || dialog.hasAttribute(attribute)) continue
+      part.id ||= `dialog-${suffix}-${++dialogSeq}`
+      dialog.setAttribute(attribute, part.id)
+    }
+  })
+
   shadcnCompiler('dialog[data-dismissable]', (dialog) => {
     const dismissable = () => !/^false$/i.test(dialog.dataset.dismissable || '')
     const onClick = (event) => { if (dismissable() && event.target === dialog) closeDialog(dialog) }
@@ -826,7 +895,8 @@
       for (const t of triggers) t.dataset.state = t.dataset.value === value ? 'active' : 'inactive'
       for (const t of triggers) t.setAttribute('aria-selected', String(t.dataset.value === value))
       for (const t of triggers) t.tabIndex = t.dataset.value === value ? 0 : -1
-      for (const p of panels) p.hidden = p.dataset.value !== value
+      for (const p of [...root.querySelectorAll('[data-slot="tabs-content"]')].filter(mine))
+        p.hidden = p.dataset.value !== value
       if (animate && changed) {
         const nextTrigger = triggers.find((t) => t.dataset.value === value)
         const nextPanel = panels.find((p) => p.dataset.value === value)
@@ -980,8 +1050,9 @@
               // this list, so both opened wherever the popover's own default put them.
               '[data-slot="sidebar-menu-button"][data-target]',
               (trigger) => {
-    const panel = document.getElementById(trigger.dataset.target)
-    if (!panel) return
+    // Looked up when used: a fragment swap can replace the panel and keep the trigger.
+    const current = () => byId(trigger.dataset.target, trigger)
+    if (!current()) return
 
     // Radix lets a popover be positioned against something other than its trigger. Same idea:
     // the nearest [data-slot=popover-anchor] wins if there is one.
@@ -989,6 +1060,8 @@
       ?.querySelector('[data-slot="popover-anchor"]') || trigger
 
     const onToggle = (event) => {
+      const panel = event.target
+      if (panel !== current()) return
       if (event.newState !== 'open') { trigger.setAttribute('aria-expanded', 'false'); return }
       trigger.setAttribute('aria-expanded', 'true')
       // A submenu opens BESIDE its row, not below it — otherwise it lands on top of the parent
@@ -1013,19 +1086,21 @@
     // so it hears every element's scroll, and a chat transcript scrolling in the corner of the
     // page was closing menus that had nothing to do with it.
     const onScroll = (event) => {
-      if (!panel.matches(':popover-open')) return
+      const panel = current()
+      if (!panel?.matches(':popover-open')) return
       const scroller = event?.target
       const moved = !scroller || scroller === document || scroller === window
         || (scroller.contains?.(trigger) && scroller !== panel && !panel.contains(scroller))
       if (moved) panel.hidePopover()
     }
 
-    panel.addEventListener('toggle', onToggle)
+    // toggle does not bubble, so it is caught on the way down.
+    document.addEventListener('toggle', onToggle, true)
     window.addEventListener('scroll', onScroll, { passive: true, capture: true })
     window.addEventListener('resize', onScroll, { passive: true })
 
     return () => {
-      panel.removeEventListener('toggle', onToggle)
+      document.removeEventListener('toggle', onToggle, true)
       window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', onScroll)
     }
@@ -1041,7 +1116,7 @@
   // trigger and the panel, and what makes moving from one into the other not a leave at all.
   shadcnCompiler('[data-slot="navigation-menu"]', (root) => {
     const triggers = () => [...root.querySelectorAll('[data-slot="navigation-menu-trigger"]')]
-    const panelOf = (trigger) => document.getElementById(trigger.dataset.target)
+    const panelOf = (trigger) => byId(trigger.dataset.target, trigger)
     const openPanels = () => triggers().map(panelOf).filter((p) => p?.matches(':popover-open'))
     let opening, closing
 
@@ -1122,22 +1197,43 @@
               '[data-slot="menubar-content"], [data-slot="dropdown-menu-sub-content"], ' +
               '[data-slot="context-menu-sub-content"], [data-slot="menubar-sub-content"]',
               (panel) => {
+    let hoverTimer
     const onKey = (event) => {
       const forward = rtl(panel) ? 'ArrowLeft' : 'ArrowRight'
       const back = rtl(panel) ? 'ArrowRight' : 'ArrowLeft'
-      if (event.key === forward && document.activeElement?.matches('[aria-haspopup=menu]')) {
-        event.preventDefault()
-        document.activeElement.click()
+      // A submenu sits inside its parent's panel, so a key it handled must not reach the parent.
+      // A hover timer still pending would close the submenu a key press is about to open.
+      clearTimeout(hoverTimer)
+      const handled = () => { event.preventDefault(); event.stopPropagation() }
+      const focused = document.activeElement
+      if (event.key === forward && focused?.matches('[aria-haspopup=menu]')) {
+        handled()
+        // Opening focuses the submenu's panel, from a toggle event that arrives later. The first
+        // row is focused after that, or the panel takes the focus back.
+        const child = byId(focused.dataset.target, focused)
+        const first = () => child?.querySelector('[data-slot$="-item"]:not([data-disabled])')?.focus()
+        if (child?.matches(':popover-open')) first()
+        else child?.addEventListener('toggle', () => setTimeout(first), { once: true })
+        focused.click()
         return
       }
       if (event.key === back && panel.getAttribute('data-slot').includes('sub-content')) {
-        event.preventDefault()
+        handled()
         panel.hidePopover()
+        document.querySelector(`[data-slot$="-sub-trigger"][data-target="${CSS.escape(panel.id)}"]`)?.focus()
+        return
+      }
+      // A label does not click itself on Enter or Space, as a button does.
+      if ((event.key === 'Enter' || event.key === ' ') && focused?.matches('label[role^="menuitem"]')) {
+        handled()
+        focused.click()
         return
       }
       const items = [...panel.querySelectorAll('[data-slot$="-item"]:not([data-disabled]), ' +
                                                '[data-slot$="-sub-trigger"]')]
+        .filter((item) => item.closest('[popover]') === panel)
       if (items.length === 0) return
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) event.stopPropagation()
       const from = items.indexOf(document.activeElement)
       if (event.key === 'ArrowDown') { event.preventDefault(); items[(from + 1) % items.length].focus() }
       else if (event.key === 'ArrowUp') { event.preventDefault(); items[(from - 1 + items.length) % items.length].focus() }
@@ -1147,14 +1243,13 @@
     // Hovering a sub-trigger opens its submenu, as Radix does — a menu is a pointer surface,
     // and needing a CLICK to open a submenu reads as broken. Hovering a plain item closes any
     // submenu hanging off this panel, so moving down the list retracts what you passed.
-    let hoverTimer
     // Where the pointer actually is when the retract timer fires. Crossing the parent's other
     // rows on the way to an open submenu is the ordinary diagonal path, and it was enough to
     // retract the submenu out from under the pointer just before it arrived — the report was
     // "moving into the submenu loses the menu", and it is this.
     let at = { x: 0, y: 0 }
     const owned = () => [...panel.querySelectorAll('[data-slot$="-sub-trigger"]')]
-      .map((trigger) => document.getElementById(trigger.dataset.target))
+      .map((trigger) => byId(trigger.dataset.target, trigger))
       .filter((child) => child && child.matches(':popover-open'))
     const pointerInSubmenu = () => {
       const under = document.elementFromPoint(at.x, at.y)
@@ -1167,7 +1262,7 @@
       clearTimeout(hoverTimer)
       if (sub && panel.contains(sub)) {
         hoverTimer = setTimeout(() => {
-          const child = document.getElementById(sub.dataset.target)
+          const child = byId(sub.dataset.target, sub)
           if (child && !child.matches(':popover-open')) sub.click()
         }, 100)
         return
@@ -1206,10 +1301,19 @@
     // light dismiss treats that as focus leaving.
     panel.tabIndex = -1
 
+    // aria-checked is rendered by the server and the input moves on without it.
+    const onChange = () => {
+      for (const row of panel.querySelectorAll('label[role^="menuitem"]')) {
+        const box = row.querySelector('input')
+        if (box) row.setAttribute('aria-checked', String(box.checked))
+      }
+    }
+    panel.addEventListener('change', onChange)
     panel.addEventListener('keydown', onKey)
     panel.addEventListener('pointerover', onOver)
     panel.addEventListener('pointerleave', onLeave)
     return () => {
+      panel.removeEventListener('change', onChange)
       panel.removeEventListener('keydown', onKey)
       panel.removeEventListener('pointerover', onOver)
       panel.removeEventListener('pointerleave', onLeave)
@@ -1354,16 +1458,23 @@
         const shape = indicator === 'dot' ? 'h-2.5 w-2.5'
           : indicator === 'line' ? 'w-1'
           : 'w-0 border-[1.5px] border-dashed bg-transparent'
-        const swatch = `<div data-chart-tooltip-indicator class="shrink-0 rounded-[2px] `
-          + `${shape}" style="background:var(--color-${key});border-color:var(--color-${key})"></div>`
+        // Built as nodes, never as markup: dataset hands back decoded text, so a label holding
+        // `<img onerror>` would run the moment it was concatenated into innerHTML.
+        const swatch = el('div', `shrink-0 rounded-[2px] ${shape}`)
+        swatch.setAttribute('data-chart-tooltip-indicator', '')
+        const colour = `var(--color-${CSS.escape(key)})`
+        swatch.style.setProperty('background', colour)
+        swatch.style.setProperty('border-color', colour)
         const value = Number(values[i])
         const shown = Number.isFinite(value) ? value.toLocaleString() : (values[i] ?? '')
-        return `<div class="flex w-full flex-wrap items-center gap-2">${swatch}`
-          + `<div class="flex flex-1 items-center justify-between leading-none">`
-          + `<span class="text-muted-foreground">${labels[i] || key}</span>`
-          + `<span class="font-mono font-medium text-foreground tabular-nums">${shown}</span>`
-          + `</div></div>`
-      }).join('')
+        const text = el('div', 'flex flex-1 items-center justify-between leading-none')
+        text.append(
+          el('span', 'text-muted-foreground', { textContent: labels[i] || key }),
+          el('span', 'font-mono font-medium text-foreground tabular-nums', { textContent: shown }))
+        const row = el('div', 'flex w-full flex-wrap items-center gap-2')
+        row.append(swatch, text)
+        return row
+      })
     }
 
     // Follows the POINTER, not the bar. Anchoring it to the middle of the column meant the card
@@ -1371,9 +1482,11 @@
     // reads as a tooltip belonging to something else. Recharts follows the cursor and so does
     // this; it flips to the other side near an edge so it never leaves the window.
     const show = (point, x, y) => {
-      card.innerHTML = `<div data-chart-tooltip-label class="font-medium">`
-        + `${point.dataset.chartLabel ?? ''}</div>`
-        + `<div class="grid gap-1.5">${rows(point)}</div>`
+      const label = el('div', 'font-medium', { textContent: point.dataset.chartLabel ?? '' })
+      label.setAttribute('data-chart-tooltip-label', '')
+      const body = el('div', 'grid gap-1.5')
+      body.append(...rows(point))
+      card.replaceChildren(label, body)
       card.hidden = false
       const own = card.getBoundingClientRect()
       const gap = 12
@@ -1407,7 +1520,7 @@
   // onto a div gets only the first, which is how context menus end up unreachable by keyboard.
 
   shadcnCompiler('[data-slot="context-menu"]', (root) => {
-    const panel = document.getElementById(root.dataset.target)
+    const panel = byId(root.dataset.target, root)
     const trigger = root.querySelector('[data-slot="context-menu-trigger"]')
     if (!panel || !trigger) return
 
@@ -1468,10 +1581,13 @@
       panel.focus({ preventScroll: true })
     }
 
+    let holdsLock = false
+    const hold = (on) => { if (on !== holdsLock) { holdsLock = on; lockScroll(on) } }
+
     const onToggle = (event) => {
       // The page must not scroll under an open context menu — the panel is fixed, so scrolling
       // detaches it from the thing it belongs to. Radix locks the page; so does this.
-      document.documentElement.style.overflow = event.newState === 'open' ? 'hidden' : ''
+      hold(event.newState === 'open')
       if (event.newState !== 'open') trigger.setAttribute('aria-expanded', 'false')
     }
 
@@ -1481,6 +1597,7 @@
     return () => {
       trigger.removeEventListener('contextmenu', onContextMenu)
       panel.removeEventListener('toggle', onToggle)
+      hold(false)
     }
   })
 
@@ -1494,7 +1611,7 @@
 
   shadcnCompiler('[data-slot="menubar"]', (bar) => {
     const triggers = () => [...bar.querySelectorAll('[data-slot="menubar-trigger"]')]
-    const panelFor = (trigger) => document.getElementById(trigger.dataset.target)
+    const panelFor = (trigger) => byId(trigger.dataset.target, trigger)
 
     const openMenuFor = (trigger) => {
       const panel = panelFor(trigger)
@@ -1545,7 +1662,7 @@
 
   shadcnCompiler('[data-slot="drawer-trigger"]', (trigger) => {
     const onClick = () => {
-      const dialog = document.getElementById(trigger.dataset.open)
+      const dialog = byId(trigger.dataset.open, trigger)
       if (!dialog) return
       // show(), not showModal(), when the drawer says it is not modal: no backdrop, no focus
       // trap, and the page behind stays usable. That is the whole of upstream's modal={false},
@@ -1684,7 +1801,7 @@
   // that one fact.
 
   shadcnCompiler('[data-slot="combobox"]', (root) => {
-    const panel = document.getElementById(root.dataset.target)
+    const panel = byId(root.dataset.target, root)
     if (!panel) return
 
     const multiple = root.dataset.multiple === 'true'
@@ -1735,7 +1852,12 @@
 
     const valuePosts = () => [...root.querySelectorAll('input[type="hidden"][data-combobox-value]')]
 
-    const announceAll = () => { for (const post of valuePosts()) announce(post) }
+    const announceAll = () => {
+      const posts = valuePosts()
+      for (const post of posts) announce(post)
+      // Nothing chosen any more, and the form still has to hear that it changed.
+      if (!posts.length) announce(root)
+    }
 
     const filter = () => {
       const q = fold((input?.value || '').trim())
@@ -1885,6 +2007,7 @@
         if (item) { delete item.dataset.selected; item.setAttribute('aria-selected', 'false') }
         chip.remove()
         syncClear()
+        announceAll()
       }
     }
 
@@ -2046,6 +2169,7 @@
         // data-collapsible carries the MODE only while collapsed, which is what upstream does
         // and what every group-data-[collapsible=icon] selector expects.
         sidebar.dataset.collapsible = open ? '' : (sidebar.dataset.mode || 'offcanvas')
+        sidebar.inert = sidebar.dataset.collapsible === 'offcanvas'
       }
 
       // A year, path-wide, and SameSite=Lax so it survives an ordinary navigation from elsewhere
@@ -2062,6 +2186,7 @@
       if (!sidebar.dataset.mode && sidebar.dataset.collapsible) {
         sidebar.dataset.mode = sidebar.dataset.collapsible
       }
+      if (sidebar.dataset.collapsible === 'offcanvas') sidebar.inert = true
     }
 
     // ctrl+b, or cmd+b on a Mac, which is the shortcut shadcn documents. Bound once per
@@ -2312,7 +2437,7 @@
   // own: a sidebar row IS the trigger, and it already has a data-slot saying what it is. The
   // attribute is the general hook — anything can name a tip and get the whole behaviour.
   shadcnCompiler('[data-slot="tooltip-trigger"], [data-tooltip-target]', (trigger) => {
-    const panel = document.getElementById(trigger.dataset.target || trigger.dataset.tooltipTarget)
+    const panel = byId(trigger.dataset.target || trigger.dataset.tooltipTarget, trigger)
     if (!panel) return
 
     // "collapsed" means: only while the sidebar this row is in has narrowed to icons. That is
@@ -2537,6 +2662,13 @@
   // `colorDark`/`colorLight` may be CSS variables (`var(--foreground)`) — resolved via
   // getComputedStyle so dark mode just works when no explicit colors are given.
   // Quiet zone is CSS padding on the generated canvas/img; `data-margin="0"` removes it.
+  // <html> as a theme sees it: without the overflow and gutter that lockScroll writes there.
+  const themeKey = () => {
+    const root = document.documentElement
+    const style = (root.getAttribute('style') || '').replace(/(overflow|scrollbar-gutter)[^;]*;?/g, '').trim()
+    return `${root.className}|${root.dataset.theme || ''}|${style}`
+  }
+
   shadcnCompiler('[data-slot="qr-code"][data-qrcode]', (el) => {
     const cssVar = (name, fallback) => {
       const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
@@ -2596,7 +2728,12 @@
     mo.observe(el, { attributes: true, attributeFilter: ['data-value','data-size','data-correct-level','data-color-dark','data-color-light','data-margin'] })
 
     // Rebuild on theme switch so cssVar-resolved colors pick up the new palette
-    const themeMo = new MutationObserver(build)
+    let theme = themeKey()
+    const themeMo = new MutationObserver(() => {
+      if (theme === themeKey()) return
+      theme = themeKey()
+      build()
+    })
     themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['class','data-theme','style'] })
 
     return () => {
@@ -2691,7 +2828,7 @@
       if (button) {
         const detail = { id: button.dataset.mediaPreview }
         mediaEmit(root, 'media-grid:preview', detail)
-        const lightbox = document.getElementById(root.dataset.lightboxTarget)?.closest('[data-slot="media-lightbox"]')
+        const lightbox = byId(root.dataset.lightboxTarget, root)?.closest('[data-slot="media-lightbox"]')
         if (lightbox) mediaEmit(lightbox, 'media-lightbox:open', detail)
       }
     })
@@ -3197,8 +3334,6 @@
   // Matching is on the visible text plus [data-keywords], so "billing" can find "Invoices".
   // Accents are stripped on both sides: someone typing "don" should find "Đơn hàng".
 
-  const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-
   shadcnCompiler('[data-slot="command"], [data-slot="command-dialog"]', (root) => {
     const input = root.querySelector('[data-slot="command-input"]')
     const list = root.querySelector('[data-slot="command-list"]')
@@ -3333,7 +3468,7 @@
     // Looked up when clicked, not when compiled: the palette may arrive in a later fragment than
     // its button, and a compiler that bailed for that would leave the button dead for good.
     const onClick = () => {
-      const dialog = document.getElementById(trigger.dataset.commandOpen || '')
+      const dialog = byId(trigger.dataset.commandOpen, trigger)
       if (dialog) isOpen(dialog) ? closeDialog(dialog) : showDialog(dialog)
     }
     trigger.addEventListener('click', onClick)
@@ -3446,6 +3581,10 @@
       boxes[Math.min(from + digits.length, boxes.length - 1)].focus()
     }
 
+    // The server's value goes into the boxes, or six empty ones post a code nobody can see.
+    if (hidden.value && boxes.every((b) => !b.value))
+      boxes.forEach((box, k) => { box.value = hidden.value[k] ?? '' })
+
     const onInput = (event) => {
       const box = event.target
       const i = boxes.indexOf(box)
@@ -3545,7 +3684,7 @@
   }, 500)
 
   shadcnCompiler('[data-slot="hover-card-trigger"]', (trigger) => {
-    const panel = document.getElementById(trigger.dataset.target)
+    const panel = byId(trigger.dataset.target, trigger)
     if (!panel) return
     let openTimer, closeTimer
 
@@ -3833,6 +3972,17 @@
       // does not shift the layout underneath.
       lockScroll(true)
       document.addEventListener('keydown', onKey, true)
+      held = true
+    }
+
+    // Once per opening, from whichever notices first. A popover removed by a swap fires no
+    // toggle, so the destructor cannot leave this to the event.
+    let held = false
+    function release() {
+      if (!held) return
+      held = false
+      lockScroll(false)
+      document.removeEventListener('keydown', onKey, true)
     }
 
     // alignItemWithTrigger, which is on by default upstream: the list opens with the CHOSEN row
@@ -3871,7 +4021,7 @@
         if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open() }
         return
       }
-      if (e.key === 'Escape') { e.preventDefault(); close(); trigger.focus() }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); trigger.focus() }
       else if (e.key === 'Tab') close()
       else if (e.key === 'ArrowDown') { e.preventDefault(); active(index + 1) }
       else if (e.key === 'ArrowUp') { e.preventDefault(); active(index - 1) }
@@ -3879,6 +4029,8 @@
       else if (e.key === 'End') { e.preventDefault(); active(items.length - 1) }
       else if (e.key === 'Enter') {
         e.preventDefault()
+        // Or the trigger's own keydown sees a closed list and opens it again.
+        e.stopPropagation()
         const hit = items[index]
         if (hit && !hit.option.disabled) { choose(hit.option.value); close(); trigger.focus() }
       }
@@ -3893,8 +4045,7 @@
     const onToggle = (event) => {
       if (event.newState !== 'closed') return
       trigger.setAttribute('aria-expanded', 'false')
-      lockScroll(false)
-      document.removeEventListener('keydown', onKey, true)
+      release()
     }
 
     trigger.addEventListener('click', () => (isOpen() ? close() : open()))
@@ -3915,19 +4066,48 @@
       attributeFilter: ['value', 'selected', 'disabled']
     })
 
+    // [up-keep] would lift the bare <select> out of this wrapper and drop it, still sr-only,
+    // into the new fragment. What is worth keeping is the value, so that is what moves over.
+    const onKeep = (event) => {
+      event.preventDefault()
+      if (event.newFragment) event.newFragment.value = select.value
+    }
+    select.addEventListener('up:fragment:keep', onKeep)
+
+    // The drawn button is what gets focus, so the select's name has to be on it.
+    const named = select.getAttribute('aria-label')
+    const fieldLabel = select.labels?.[0]
+    label.id = panel.id + '-value'
+    if (named) trigger.setAttribute('aria-label', named)
+    else if (fieldLabel) {
+      fieldLabel.id ||= panel.id + '-label'
+      trigger.setAttribute('aria-labelledby', `${fieldLabel.id} ${label.id}`)
+    }
+    const onLabel = (event) => { event.preventDefault(); trigger.focus() }
+    fieldLabel?.addEventListener('click', onLabel)
+
+    // A reset moves the value without a change event, after the event has been handled.
+    const onReset = (event) => { if (event.target === select.form) setTimeout(sync) }
+    document.addEventListener('reset', onReset, true)
+
     sync()
     select.before(wrap)
     wrap.append(select, trigger, panel)
     select.classList.add('sr-only')
     select.tabIndex = -1
     return () => {
-      if (isOpen()) lockScroll(false)
+      release()
+      select.removeEventListener('up:fragment:keep', onKeep)
+      fieldLabel?.removeEventListener('click', onLabel)
+      document.removeEventListener('reset', onReset, true)
       panel.remove()
       renderedValue.disconnect()
       select.removeEventListener('change', sync)
       select.classList.remove('sr-only')
       select.tabIndex = 0
-      wrap.replaceWith(select)
+      // Not when the select itself is what left: unwrapping would put it back.
+      if (select.parentNode === wrap) wrap.replaceWith(select)
+      else wrap.remove()
     }
   })
 
@@ -3958,6 +4138,14 @@
     const hidden = el('input', '', { type: 'hidden', name, value: input.value })
     input.removeAttribute('name')
     input.after(hidden)
+    // The twin is what posts, so it has to carry what decides how the field posts.
+    for (const attribute of ['form', 'up-validate']) {
+      if (input.hasAttribute(attribute)) hidden.setAttribute(attribute, input.getAttribute(attribute))
+    }
+    input.removeAttribute('up-validate')
+    hidden.disabled = input.disabled
+    const disabledMo = new MutationObserver(() => { hidden.disabled = input.disabled })
+    disabledMo.observe(input, { attributes: true, attributeFilter: ['disabled'] })
 
     const seeded = input.value ? new Date(`${input.value}T00:00:00`) : null
     const valid = seeded && !Number.isNaN(seeded.getTime()) ? seeded : null
@@ -3983,9 +4171,23 @@
       },
     })
 
-    // readOnly, not disabled: the field still focuses, still tabs, still opens the calendar, but
-    // there is no free-typing a date the parser then has to guess at.
-    input.readOnly = true
+    // No free typing: the parser would have to guess. Not readOnly, which takes the field out of
+    // constraint validation and lets `required` pass empty.
+    const inputMode = input.getAttribute('inputmode')
+    input.setAttribute('inputmode', 'none')
+    const block = (event) => event.preventDefault()
+    for (const type of ['beforeinput', 'paste', 'cut', 'drop']) input.addEventListener(type, block)
+
+    const onReset = (event) => {
+      if (event.target !== hidden.form) return
+      setTimeout(() => {
+        hidden.value = valid ? isoDate(valid) : ''
+        if (valid) dp.selectDate(valid, { silent: true })
+        else dp.clear({ silent: true })
+        input.value = valid ? dp.formatDate(valid, dp.locale.dateFormat) : ''
+      })
+    }
+    document.addEventListener('reset', onReset, true)
 
     // The overlay's own scrollport is not the window, so Air Datepicker's window-scroll listener
     // never fires and the calendar would hang where the field used to be. Follow it, or close.
@@ -3995,10 +4197,15 @@
 
     return () => {
       scroller?.removeEventListener('scroll', follow)
+      document.removeEventListener('reset', onReset, true)
+      disabledMo.disconnect()
+      for (const type of ['beforeinput', 'paste', 'cut', 'drop']) input.removeEventListener(type, block)
+      if (inputMode === null) input.removeAttribute('inputmode')
+      else input.setAttribute('inputmode', inputMode)
       dp.destroy()
+      if (hidden.hasAttribute('up-validate')) input.setAttribute('up-validate', hidden.getAttribute('up-validate'))
       hidden.remove()
       if (name !== null) input.setAttribute('name', name)
-      input.readOnly = false
     }
   })
 
@@ -5698,6 +5905,7 @@
   })
   // Anything outside Unpoly's world — a head's own app.js, a page script — reaches these.
   // `toast` is global on purpose: that is sonner's API, and the call sites read the same.
+  window.shadcnCompiler = shadcnCompiler
   window.toast = toast
   window.alertDialog = alertDialog
   window.showDialog = showDialog

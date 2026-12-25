@@ -30,15 +30,15 @@
        to its own default instead of the value the user picked. *@
     @if (ValueChanged.HasDelegate)
     {
-        <input type="range" data-slot="slider" id="@Id" name="@Name" min="@Min" max="@Max" step="@Step"
-               value="@Value" disabled="@Disabled" data-disabled="@(Disabled ? "" : null)"
+        <input type="range" data-slot="slider" id="@Id" name="@Name" min="@Number(Min)" max="@Number(Max)" step="@Step"
+               value="@Number(Value)" disabled="@Disabled" data-disabled="@(Disabled ? "" : null)"
                data-orientation="@Orientation" class="@Classes"
                @onchange="OnChange" @attributes="AdditionalAttributes" />
     }
     else
     {
-        <input type="range" data-slot="slider" id="@Id" name="@Name" min="@Min" max="@Max" step="@Step"
-               value="@Value" disabled="@Disabled" data-disabled="@(Disabled ? "" : null)"
+        <input type="range" data-slot="slider" id="@Id" name="@Name" min="@Number(Min)" max="@Number(Max)" step="@Step"
+               value="@Number(Value)" disabled="@Disabled" data-disabled="@(Disabled ? "" : null)"
                data-orientation="@Orientation" class="@Classes"
                @attributes="AdditionalAttributes" />
     }
@@ -51,8 +51,8 @@ else
         @for (var i = 0; i < values.Length; i++)
         {
             var at = i;
-            <input type="range" data-slot="slider-input" min="@Min" max="@Max" step="@Step"
-                   value="@values[at]" name="@Name" id="@IdFor(at)" disabled="@Disabled"
+            <input type="range" data-slot="slider-input" min="@Number(Min)" max="@Number(Max)" step="@Step"
+                   value="@Number(values[at])" name="@Name" id="@IdFor(at)" disabled="@Disabled"
                    aria-label="@(Labels?.ElementAtOrDefault(at) ?? $"Value {at + 1}")" />
         }
     </div>
@@ -73,7 +73,8 @@ else
 
     async Task OnChange(ChangeEventArgs e) =>
         await ValueChanged.InvokeAsync(
-            decimal.TryParse(e.Value?.ToString(), out var value) ? value : 0m);
+            decimal.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : 0m);
 
     /// <summary>One thumb per entry, as upstream's value array. Two is a range.</summary>
     [Parameter] public double[]? Values { get; set; }
@@ -104,6 +105,9 @@ else
         "relative w-full touch-none select-none data-[disabled]:opacity-50 " +
         "data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 " +
         "data-[orientation=vertical]:w-4";
+
+    // HTML numbers are written with a point. "0,5" is not one, and the browser drops it.
+    static string? Number(double? number) => number?.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     string Classes => Cn(Base, Class);
 

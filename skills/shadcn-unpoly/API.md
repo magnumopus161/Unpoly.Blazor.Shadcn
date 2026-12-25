@@ -907,7 +907,7 @@ renders `<dialog>` · `data-slot="dialog"`
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `Id` | `string` | `default!` |  |
-| `Dismissable` | `bool` | `false` | **required** |
+| `Dismissable` | `bool?` | — | **required** |
 | `ShowCloseButton` | `bool` | `true` |  |
 | `CloseLabel` | `string` | `"Close"` |  |
 

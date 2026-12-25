@@ -19,7 +19,7 @@
    this component for a dialog whose content the page already has; use up-layer when the content
    has to come from the server. *@
 
-<dialog id="@Id" data-slot="dialog" data-dismissable="@(Dismissable ? "true" : "false")">
+<dialog id="@Id" data-slot="dialog" data-dismissable="@(Dismissable is null ? null : Dismissable.Value ? "true" : "false")">
     <div data-slot="dialog-content" class="@Classes" @attributes="AdditionalAttributes">
         @ChildContent
         @if (ShowCloseButton)
@@ -37,9 +37,9 @@
     /// <summary>What a <see cref="DialogTrigger"/> points its Target at. Required.</summary>
     [Parameter, EditorRequired] public string Id { get; set; } = default!;
 
-    /// <summary>Clicking the backdrop — or pressing Escape — closes it. False for a dialog that
-    /// must be answered: then only its Close/Cancel buttons can dismiss it.</summary>
-    [Parameter] public bool Dismissable { get; set; } = false;
+    /// <summary>Unset, Escape closes it and the backdrop does not. True: both close it. False, for
+    /// a dialog that must be answered: neither does, only its Close/Cancel buttons.</summary>
+    [Parameter] public bool? Dismissable { get; set; }
 
     [Parameter] public bool ShowCloseButton { get; set; } = true;
 

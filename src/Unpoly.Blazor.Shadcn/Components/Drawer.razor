@@ -11,7 +11,7 @@
    The grab handle is drawn for a bottom or top drawer only. On a side drawer it would be a
    vertical bar nobody has been taught to pull. *@
 
-<dialog id="@Id" data-slot="drawer" data-direction="@Direction" data-dismissable="@Dismissable"
+<dialog id="@Id" data-slot="drawer" data-direction="@Direction" data-dismissable="@(Dismissable ? "true" : "false")"
         data-modal="@(Modal ? null : "false")" data-snap-points="@SnapPoints">
     <div data-slot="drawer-content" data-vaul-drawer-direction="@Direction" class="@Classes"
          @attributes="AdditionalAttributes">
