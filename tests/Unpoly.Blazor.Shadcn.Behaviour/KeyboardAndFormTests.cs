@@ -157,6 +157,21 @@ public class KeyboardAndFormTests(DemoFixture fixture) : DemoPage(fixture)
     ILocator Day(int day) => Page.Locator(
         $".air-datepicker-cell.-day-[data-year='2026'][data-month='2'][data-date='{day}']:not(.-other-month-)");
 
+    [SkippableFact]
+    public async Task Closing_an_open_ended_range_without_picking_leaves_it_open()
+    {
+        RequireDemo();
+        await MountAsync("<input data-slot='date-picker' data-range name='from' data-end-name='to' value='2026-03-10'>");
+        await Page.Locator("#probe input[data-slot='date-picker']").ClickAsync();
+        await Expect(Day(10)).ToBeVisibleAsync();
+
+        await Page.Locator("#probe input[data-slot='date-picker']").BlurAsync();
+        await Expect(Page.Locator(".air-datepicker.-active-")).ToHaveCountAsync(0);
+
+        Assert.Equal("from=2026-03-10&to=", await EvalAsync<string>(Posted));
+        AssertQuiet();
+    }
+
     async Task OpenEmptyRangeAsync()
     {
         await MountAsync(RangeField);

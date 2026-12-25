@@ -4364,6 +4364,9 @@
       hidden.dispatchEvent(new Event('change', { bubbles: true }))
     }
 
+    // A saved range may have one end only; closing the calendar untouched must leave it that way.
+    let halfPicked = false
+
     const dp = new window.AirDatepicker(input, {
       locale: { ...DEFAULT_DATE_LOCALE, ...(config().datePickerLocale || {}) },
       dateFormat: config().datePickerLocale?.dateFormat || DEFAULT_DATE_LOCALE.dateFormat,
@@ -4384,12 +4387,14 @@
         const picked = [date].flat().filter(Boolean)
         // Half a range is not an answer yet: a form that submits on change would reload the
         // page under the open calendar before the second day could be clicked.
-        if (range && picked.length === 1) return
+        halfPicked = range && picked.length === 1
+        if (halfPicked) return
         post(picked[0], range ? picked[1] : null)
       },
       // Closed with only one day chosen: that day is both ends.
       onHide: () => {
-        if (range && dp.selectedDates.length === 1) post(dp.selectedDates[0], dp.selectedDates[0])
+        if (halfPicked && dp.selectedDates.length === 1) post(dp.selectedDates[0], dp.selectedDates[0])
+        halfPicked = false
       },
     })
 
