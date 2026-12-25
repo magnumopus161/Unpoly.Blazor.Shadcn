@@ -54,12 +54,11 @@ Source: `demo/Unpoly.Blazor.Shadcn.Demo/Components/Blocks/`. Rendered: run the d
 These are the parts that are wrong in most hand-assembled versions. If you take nothing else from
 this file, take these.
 
-**LoginBlock — `up-target="body"`, and `up-fail-target` on the `<form>`.**
+**LoginBlock — `up-target="body"`, and `up-fail-target` naming something the failure page has.**
 Signing in crosses the auth boundary, so the whole shell has to be replaced; target a fragment
-and the next page arrives wearing the signed-out chrome. And `[up-disable]` disables *every*
-field while the request is out, including Blazor's `_handler` and the antiforgery token — so if
-the failure render does not replace the form itself, those two stay disabled, are not serialized,
-and the second submit is a 400 that reads as "does not specify which form is being submitted".
+and the next page arrives wearing the signed-out chrome. On failure, swap the form itself so the
+error, the antiforgery token and the field values all come back. The demo block is markup only:
+add `@formname`, `@onsubmit` and `<AntiforgeryToken />` before it can post.
 
 **DataTableBlock — the URL is the state.**
 The toolbar is a GET form with `[up-autosubmit]`; there is no client-side filter state to get out
@@ -121,7 +120,7 @@ Reach for one when you need axes, tooltips, zoom, or a line through irregular ti
 Seven columns of days under seven column headers is a table, and every screen reader already
 knows how to read one; a grid of divs has to reimplement that and usually reimplements half.
 Marking today with a colour and nothing else leaves half the people using it unable to orient.
-For *picking* a date this is the wrong block — that is `DatePicker`, wrapping `<input type=date>`.
+For *picking* a date this is the wrong block — that is `DatePicker`.
 
 **ChatBlock — the composer appends, it does not replace.**
 `up-target=".chat-thread:after"`. Replace the thread and you re-render the whole conversation and
@@ -151,6 +150,8 @@ disagree with its own checkbox.
 selector is absent, and the swap silently does nothing — no error anywhere. Prices are formatted
 by the server; formatting money in the browser is how a shop shows two different totals on two
 different screens.
+**The layout renders before the page's handler**, so the handler must also redirect
+(POST-redirect-GET) or the badge shows the old count.
 
 **SocialFeedBlock — each post is an `<article>` with a real permalink.**
 A feed of divs is a feed nobody can link into. Optimistic counters are left out on purpose: the

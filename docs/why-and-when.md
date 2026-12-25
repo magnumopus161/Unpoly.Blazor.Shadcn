@@ -153,18 +153,18 @@ gzip -9, measured on files in the repository on 2026-12-25:
 | File | gzip |
 |---|---|
 | `unpoly.min.js` (3.14.3) | 58.8 KB |
-| `ui.js` (what Nexora's admin loads) | 80.4 KB |
-| `ui.min.js` | 32.4 KB |
+| `ui.js` (what Nexora's admin loads) | 83.5 KB |
+| `ui.min.js` | 35.4 KB |
 | Nexora admin `app.js` | 15.7 KB |
 
-The admin downloads about **155 KB of compressed JavaScript**, not counting Toastify, QR, the
+The admin downloads about **158 KB of compressed JavaScript**, not counting Toastify, QR, the
 date picker or charts. Do not advertise this stack as "almost no JavaScript".
 
 `ui.min.js` is much smaller, but **nothing regenerates it automatically**, so it falls behind
 `ui.js` whenever `ui.js` changes. Regenerate it after editing `ui.js`:
 
 ```bash
-npx terser src/Unpoly.Blazor.Shadcn/wwwroot/ui.js -c -m -o src/Unpoly.Blazor.Shadcn/wwwroot/ui.min.js
+npx esbuild@0.25.12 src/Unpoly.Blazor.Shadcn/wwwroot/ui.js --minify --outfile=src/Unpoly.Blazor.Shadcn/wwwroot/ui.min.js
 ```
 
 ### Assumed, not measured

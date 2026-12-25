@@ -21,7 +21,7 @@ demos in both heads; **L** = an architectural change or a new package with a lar
 |---|---|
 | Components | Nearly the full shadcn set, plus "Beyond shadcn" (FileUpload, TagsInput, QuantityInput, DatePicker, Stepper, media, motion, pricing) |
 | Extra packages | `.ECharts`, `.Maps` |
-| JS | `ui.js`, 5,700 lines (295 KB, minified 110 KB), one file for every component |
+| JS | `ui.js`, 5,900 lines (300 KB, minified 119 KB), one file for every component |
 | Server API | In the `Unpoly.Blazor` repository: `AddUnpoly`, `<UnpolyHead>`, `<UpChrome>`, `<UpLayout>`, `UpRequest`/`UpResponse` (`UpEmit`, `UpValidatingFields`, layers, cache) |
 | Toast, confirm | `toast()`, `Ctx.UpEmit("sonner:toast", …)`, `[data-ask]`, `window.shadcnUi` for Vietnamese text |
 | Tooling | Class/variant/API/icon/theme generators with `--check` in CI; parity tests against upstream; Safari 15 and Tailwind 3 compat sets |
