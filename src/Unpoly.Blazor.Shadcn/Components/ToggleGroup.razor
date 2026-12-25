@@ -5,8 +5,8 @@
    a list of values or one value with no JavaScript involved. *@
 
 <div data-slot="toggle-group" role="group" data-variant="@Variant" data-size="@Size"
-     data-spacing="@Spacing" style="@($"--gap: {Spacing}")" class="@Classes"
-     @attributes="AdditionalAttributes">@ChildContent</div>
+     data-spacing="@Spacing" style="@Styles($"--gap: {Spacing}")" class="@Classes"
+     @attributes="AttributesExceptStyle">@ChildContent</div>
 
 @code {
     [Parameter] public string Variant { get; set; } = "default";

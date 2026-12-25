@@ -10,7 +10,9 @@
 
 @if (Href is not null)
 {
-    <a href="@Href" data-slot="button" data-variant="@Variant" data-size="@Size" class="@Classes" @attributes="AdditionalAttributes">@ChildContent</a>
+    @* A link has no disabled state. Dropping the href is what stops it being followed. *@
+    <a href="@(LinkDisabled ? null : Href)" role="@(LinkDisabled ? "link" : null)" aria-disabled="@(LinkDisabled ? "true" : null)"
+       data-slot="button" data-variant="@Variant" data-size="@Size" class="@Classes" @attributes="AdditionalAttributes">@ChildContent</a>
 }
 else
 {
@@ -42,5 +44,8 @@ else
     /// </summary>
     [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
 
-    string Classes => ButtonVariants.Of(Variant, Size, Class);
+    bool LinkDisabled => Href is not null
+        && AdditionalAttributes?.TryGetValue("disabled", out var disabled) == true && disabled is not (null or false);
+
+    string Classes => ButtonVariants.Of(Variant, Size, LinkDisabled ? Cn("pointer-events-none opacity-50", Class) : Class);
 }

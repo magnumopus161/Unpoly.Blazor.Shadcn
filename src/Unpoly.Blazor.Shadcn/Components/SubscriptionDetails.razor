@@ -1,4 +1,5 @@
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 
 @* SubscriptionDetails — ui-layouts' "subscription details" pricing section (MIT), ported class for
    class: a headline and a Monthly/Annual pill, four plan cards — the featured one a black slab
@@ -134,7 +135,12 @@
 
     // One radio group per section. Radios outside a form group by name across the whole page, so
     // with a shared name a second section on the page unchecked the first one's billing.
-    readonly string Group = "billing-" + Guid.NewGuid().ToString("N")[..8];
+    /// <summary>The field the chosen billing period posts under.</summary>
+    [Parameter] public string? Name { get; set; }
+
+    string? _group;
+
+    string Group => Name ?? (_group ??= IdScope.Next(IdNav, "billing", Title));
 
     string Classes => Cn("min-h-screen bg-white px-10 py-24 text-black md:px-16", Class);
 

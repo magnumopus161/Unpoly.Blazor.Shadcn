@@ -143,7 +143,8 @@
                                                    name="@Name" value="@d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
                                                    class="sr-only peer" checked="@IsChecked(d)"
                                                    disabled="@disabled" @onchange="@(() => DateSelected.InvokeAsync(d))" />
-                                            <span class="num">@d.Day</span>
+                                            <span class="num" aria-hidden="true">@d.Day</span>
+                                            <span class="sr-only">@d.ToString("D", System.Globalization.CultureInfo.CurrentCulture)</span>
                                             @DayContent?.Invoke(d)
                                         </label>
                                     }
@@ -261,7 +262,10 @@
     // fourteen of them — this demo does — and moving one moves only that one. Name is what makes
     // the keys distinct; calendars sharing a name are already sharing a radio group, so sharing a
     // month is the same decision.
-    string Key => Name ?? "calendar";
+    string? _key;
+
+    // Unnamed calendars still get keys of their own: the first "calendar", the next "calendar-2".
+    string Key => Name ?? (_key ??= IdScope.Next(Nav, "calendar"));
     string MonthKey => $"m-{Key}";
     string YearKey => $"y-{Key}";
 

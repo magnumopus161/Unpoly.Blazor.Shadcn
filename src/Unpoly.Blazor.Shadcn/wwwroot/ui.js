@@ -438,9 +438,10 @@
     if (typeof Toastify !== 'function') { console.warn('[ui] Toastify not loaded:', text); return }
 
     const type = options.type || 'success'
-    Toastify({
+    const duration = options.duration ?? 4000
+    const toasting = Toastify({
       text,
-      duration: options.duration ?? 4000,
+      duration,
       close: true,
       // Keep transient feedback clear of the Windows taskbar and checkout controls.
       gravity: 'top',
@@ -453,13 +454,22 @@
       ariaLive: type === 'error' ? 'assertive' : 'polite',
       callback: undefined,
       onClick: options.onClick,
-    }).showToast()
+    })
+    toasting.showToast()
 
     // Toastify has no hook for arbitrary attributes, and [data-slot] is what ui.css styles.
     const node = document.querySelector('.toastify:not([data-slot])')
     if (!node) return
     node.dataset.slot = 'sonner-toast'
     node.dataset.type = type
+    if (duration > 0) {
+      node.addEventListener('focusin', () => window.clearTimeout(node.timeOutValue))
+      node.addEventListener('focusout', (event) => {
+        if (node.contains(event.relatedTarget)) return
+        window.clearTimeout(node.timeOutValue)
+        node.timeOutValue = window.setTimeout(() => toasting.removeElement(node), duration)
+      })
+    }
 
     // The glyph shadcn passes into Sonner as `icons`. Prepended rather than styled in, because
     // the toast is built by Toastify and the icon is the one part of its shape that is ours.
@@ -914,19 +924,24 @@
     const onKey = (event) => {
       const trigger = event.target.closest('[data-slot="tabs-trigger"]')
       if (!mine(trigger)) return
-      const forward = rtl(root) ? 'ArrowLeft' : 'ArrowRight'
-      const back = rtl(root) ? 'ArrowRight' : 'ArrowLeft'
-      const step = { [back]: -1, [forward]: 1, Home: -Infinity, End: Infinity }[event.key]
-      if (step === undefined) return
+      // A vertical strip is walked with up and down, and left alone by left and right.
+      const forward = vertical ? 'ArrowDown' : rtl(root) ? 'ArrowLeft' : 'ArrowRight'
+      const back = vertical ? 'ArrowUp' : rtl(root) ? 'ArrowRight' : 'ArrowLeft'
+      const enabled = triggers.filter((t) => !t.disabled)
+      const from = enabled.indexOf(trigger)
+      const to = { [back]: (from - 1 + enabled.length) % enabled.length, [forward]: (from + 1) % enabled.length,
+        Home: 0, End: enabled.length - 1 }[event.key]
+      if (to === undefined) return
       event.preventDefault()
-      const from = triggers.indexOf(trigger)
-      const to = Math.max(0, Math.min(triggers.length - 1, step === Infinity ? triggers.length - 1
-        : step === -Infinity ? 0 : from + step))
       // Activate first, then focus: show() rewrites every tabIndex, and setting -1 on the element
       // that is being focused in the same tick is how the focus ended up on the document.
-      show(triggers[to].dataset.value, true)
-      triggers[to].focus()
+      show(enabled[to].dataset.value, true)
+      enabled[to].focus()
     }
+
+    const vertical = root.dataset.orientation === 'vertical'
+    const strip = triggers[0].closest('[data-slot="tabs-list"]')
+    if (vertical) strip?.setAttribute('aria-orientation', 'vertical')
 
     root.addEventListener('click', onClick)
     root.addEventListener('keydown', onKey)
@@ -1059,11 +1074,31 @@
     const anchor = trigger.closest('[data-slot="popover"]')
       ?.querySelector('[data-slot="popover-anchor"]') || trigger
 
+    // A click that no pointer made is Enter or Space on the button.
+    let byKeyboard = false
+    const onClick = (event) => { byKeyboard = event.detail === 0 }
+    trigger.addEventListener('click', onClick)
+
+    const describe = () => {
+      const panel = current()
+      const slot = trigger.getAttribute('data-slot')
+      if (!panel || slot === 'navigation-menu-trigger') return
+      if (slot === 'popover-trigger' && !panel.hasAttribute('role')) panel.setAttribute('role', 'dialog')
+      if (slot === 'popover-trigger' && !panel.hasAttribute('tabindex')) panel.tabIndex = -1
+      if (panel.matches('[role="menu"], [role="dialog"]')
+          && !panel.hasAttribute('aria-label') && !panel.hasAttribute('aria-labelledby')) {
+        trigger.id ||= panel.id + '-trigger'
+        panel.setAttribute('aria-labelledby', trigger.id)
+      }
+    }
+    describe()
+
     const onToggle = (event) => {
       const panel = event.target
       if (panel !== current()) return
       if (event.newState !== 'open') { trigger.setAttribute('aria-expanded', 'false'); return }
       trigger.setAttribute('aria-expanded', 'true')
+      describe()
       // A submenu opens BESIDE its row, not below it — otherwise it lands on top of the parent
       // menu and the row you came from disappears underneath it.
       const settle = () => {
@@ -1078,7 +1113,10 @@
       // taken, so the clamp that keeps it on screen slid it to the left edge of the window.
       // Placing twice costs one layout read and needs no guess about which panels do that.
       requestAnimationFrame(settle)
-      panel.focus({ preventScroll: true })
+      const first = byKeyboard && panel.getAttribute('role') === 'menu'
+        ? panel.querySelector('[data-slot$="-item"]:not([data-disabled])') : null
+      byKeyboard = false
+      ;(first || panel).focus({ preventScroll: true })
     }
 
     // A dropdown pinned to a trigger that has scrolled away is worse than one that closed — but
@@ -1100,6 +1138,7 @@
     window.addEventListener('resize', onScroll, { passive: true })
 
     return () => {
+      trigger.removeEventListener('click', onClick)
       document.removeEventListener('toggle', onToggle, true)
       window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', onScroll)
@@ -1198,7 +1237,29 @@
               '[data-slot="context-menu-sub-content"], [data-slot="menubar-sub-content"]',
               (panel) => {
     let hoverTimer
+    let typed = ''
+    let typedTimer
+    const openerOf = (menu) => document.querySelector(
+      `[data-target="${CSS.escape(menu.id)}"], [popovertarget="${CSS.escape(menu.id)}"]`)
+    // The outermost menu of the chain this panel hangs from, and the control that opened it.
+    const origin = () => {
+      let menu = panel
+      let opener = openerOf(menu)
+      while (opener?.getAttribute('data-slot')?.endsWith('sub-trigger')) {
+        menu = opener.closest('[popover]')
+        opener = openerOf(menu)
+      }
+      return { menu, opener }
+    }
     const onKey = (event) => {
+      // Tab leaves the menu. Focus goes to the opener first, so the browser moves on from there.
+      if (event.key === 'Tab') {
+        event.stopPropagation()
+        const { menu, opener } = origin()
+        menu.hidePopover()
+        opener?.focus()
+        return
+      }
       const forward = rtl(panel) ? 'ArrowLeft' : 'ArrowRight'
       const back = rtl(panel) ? 'ArrowRight' : 'ArrowLeft'
       // A submenu sits inside its parent's panel, so a key it handled must not reach the parent.
@@ -1223,6 +1284,19 @@
         document.querySelector(`[data-slot$="-sub-trigger"][data-target="${CSS.escape(panel.id)}"]`)?.focus()
         return
       }
+      // Sideways from a row with no submenu moves along the menubar, as it does in a desktop app.
+      if (event.key === forward || (event.key === back && !panel.getAttribute('data-slot').includes('sub-content'))) {
+        const { menu, opener } = origin()
+        if (opener?.getAttribute('data-slot') === 'menubar-trigger') {
+          handled()
+          const all = [...opener.closest('[data-slot="menubar"]').querySelectorAll('[data-slot="menubar-trigger"]')]
+          const next = all[(all.indexOf(opener) + (event.key === forward ? 1 : -1) + all.length) % all.length]
+          menu.hidePopover()
+          next.focus()
+          next.click()
+          return
+        }
+      }
       // A label does not click itself on Enter or Space, as a button does.
       if ((event.key === 'Enter' || event.key === ' ') && focused?.matches('label[role^="menuitem"]')) {
         handled()
@@ -1233,6 +1307,18 @@
                                                '[data-slot$="-sub-trigger"]')]
         .filter((item) => item.closest('[popover]') === panel)
       if (items.length === 0) return
+      // Typing the start of a row's words moves to it.
+      if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey
+          && (event.key !== ' ' || typed)) {
+        handled()
+        clearTimeout(typedTimer)
+        typedTimer = setTimeout(() => { typed = '' }, 500)
+        typed += fold(event.key)
+        const start = items.indexOf(document.activeElement) + (typed.length === 1 ? 1 : 0)
+        const ordered = [...items.slice(Math.max(0, start)), ...items.slice(0, Math.max(0, start))]
+        ordered.find((item) => fold(item.textContent.trim()).startsWith(typed))?.focus()
+        return
+      }
       if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) event.stopPropagation()
       const from = items.indexOf(document.activeElement)
       if (event.key === 'ArrowDown') { event.preventDefault(); items[(from + 1) % items.length].focus() }
@@ -1637,8 +1723,19 @@
       const back = rtl(bar) ? 'ArrowRight' : 'ArrowLeft'
       if (event.key === forward) { event.preventDefault(); all[(at + 1) % all.length].focus() }
       else if (event.key === back) { event.preventDefault(); all[(at - 1 + all.length) % all.length].focus() }
+      else if (event.key === 'Home') { event.preventDefault(); all[0].focus() }
+      else if (event.key === 'End') { event.preventDefault(); all[all.length - 1].focus() }
       else if (event.key === 'ArrowDown') { event.preventDefault(); openMenuFor(all[at]) }
     }
+
+    // One tab stop for the whole bar, on whichever menu was last used.
+    const rove = (current) => { for (const t of triggers()) t.tabIndex = t === current ? 0 : -1 }
+    const onFocusIn = (event) => {
+      const trigger = event.target.closest('[data-slot="menubar-trigger"]')
+      if (trigger) rove(trigger)
+    }
+    rove(triggers()[0])
+    bar.addEventListener('focusin', onFocusIn)
 
     bar.addEventListener('pointerover', onOver)
     bar.addEventListener('keydown', onKey)
@@ -1646,6 +1743,7 @@
     return () => {
       bar.removeEventListener('pointerover', onOver)
       bar.removeEventListener('keydown', onKey)
+      bar.removeEventListener('focusin', onFocusIn)
     }
   })
 
@@ -1812,10 +1910,10 @@
     const trigger = root.querySelector('[data-slot="combobox-trigger"]')
     const value = root.querySelector('[data-slot="combobox-value"]')
     const clear = root.querySelector('[data-slot="combobox-clear"]')
-    const hidden = root.querySelector('input[type="hidden"][data-combobox-value]')
+    let hidden = root.querySelector('input[type="hidden"][data-combobox-value]')
     // Captured now, because the multiple branch REMOVES unchosen inputs -- once the last one is
     // gone there is nowhere left to read the field's name from.
-    const listName = hidden?.name || ''
+    const listName = hidden?.name || root.dataset.name || ''
     const empty = panel.querySelector('[data-slot="combobox-empty"]')
     const items = () => [...panel.querySelectorAll('[data-slot="combobox-item"]')]
 
@@ -1919,6 +2017,8 @@
           delete item.dataset.selected
           item.setAttribute('aria-selected', 'false')
         } else {
+          // The empty field that posts "nothing chosen" gives way to the first choice.
+          for (const blank of posts()) if (!blank.value) blank.remove()
           const post = document.createElement('input')
           post.type = 'hidden'
           post.name = listName
@@ -2038,9 +2138,14 @@
         event.preventDefault()
         if (!panel.matches(':popover-open')) panel.showPopover()
         const at = list.indexOf(document.activeElement)
-        const next = event.key === 'ArrowDown' ? at + 1 : at - 1
+        const down = event.key === 'ArrowDown'
+        const next = at < 0 ? (down ? 0 : list.length - 1) : at + (down ? 1 : -1)
         list[(next + list.length) % list.length]?.focus()
-      } else if (event.key === 'Escape' && panel.matches(':popover-open')) {
+      } else if ((event.key === 'Escape' || event.key === 'Tab') && panel.matches(':popover-open')) {
+        // From an option, Tab moves on from the box rather than through every other option.
+        if (event.key === 'Tab' && panel.contains(document.activeElement) && document.activeElement !== input) {
+          ;(input || trigger)?.focus()
+        }
         panel.hidePopover()
       }
     }
@@ -2106,6 +2211,55 @@
       if (open && input && panel.contains(input)) input.focus()
     }
 
+    // Options are reached with the arrows; the box and the next control are reached with Tab.
+    for (const item of items()) item.tabIndex = -1
+    const listbox = panel.querySelector('[role="listbox"]')
+    if (listbox) {
+      listbox.id ||= panel.id + '-listbox'
+      if (multiple) listbox.setAttribute('aria-multiselectable', 'true')
+      input?.setAttribute('aria-controls', listbox.id)
+    }
+
+    // A reset puts the hidden fields back, so what is on screen has to go back with them.
+    const initial = {
+      chosen: items().filter((i) => i.dataset.selected === 'true').map((i) => i.dataset.value),
+      posts: valuePosts().filter((p) => !p.closest('[data-slot="combobox-chip"]')).map((p) => [p.name, p.value]),
+      chips: [...root.querySelectorAll('[data-slot="combobox-chip"]')].map((c) => c.cloneNode(true)),
+      text: input?.value ?? '',
+      face: value?.textContent ?? '',
+    }
+    const onReset = (event) => {
+      if (event.target !== root.closest('form')) return
+      setTimeout(() => {
+        for (const item of items()) {
+          const on = initial.chosen.includes(item.dataset.value)
+          if (on) item.dataset.selected = 'true'
+          else delete item.dataset.selected
+          item.setAttribute('aria-selected', String(on))
+        }
+        for (const chip of root.querySelectorAll('[data-slot="combobox-chip"]')) chip.remove()
+        for (const post of valuePosts()) post.remove()
+        const frame = root.querySelector('[data-slot="combobox-chips"]')
+        for (const chip of initial.chips) {
+          frame?.insertBefore(chip.cloneNode(true), input?.parentNode === frame ? input : null)
+        }
+        for (const [name, v] of initial.posts) {
+          const post = document.createElement('input')
+          post.type = 'hidden'
+          post.name = name
+          post.value = v
+          post.dataset.comboboxValue = ''
+          root.prepend(post)
+          if (!multiple) hidden = post
+        }
+        if (input) input.value = initial.text
+        if (value) value.textContent = initial.face
+        syncClear()
+        announceAll()
+      })
+    }
+    document.addEventListener('reset', onReset, true)
+
     panel.addEventListener('click', onClick)
     root.addEventListener('click', onClick)
     root.addEventListener('keydown', onKey)
@@ -2141,6 +2295,7 @@
       clear?.removeEventListener('click', onClear)
       panel.removeEventListener('toggle', onToggle)
       panel.removeEventListener('pointerover', onHighlight)
+      document.removeEventListener('reset', onReset, true)
     }
   })
 
@@ -3334,6 +3489,19 @@
   // Matching is on the visible text plus [data-keywords], so "billing" can find "Invoices".
   // Accents are stripped on both sides: someone typing "don" should find "Đơn hàng".
 
+  // aria-pressed is written by the server, and the checkbox moves on without it.
+  shadcnCompiler('[data-slot="toggle"] > input[aria-pressed], [data-slot="toggle-group-item"] > input[aria-pressed]', (input) => {
+    const sync = () => input.setAttribute('aria-pressed', String(input.checked))
+    const onReset = (event) => { if (event.target === input.form) setTimeout(sync) }
+    input.addEventListener('change', sync)
+    document.addEventListener('reset', onReset, true)
+    return () => {
+      input.removeEventListener('change', sync)
+      document.removeEventListener('reset', onReset, true)
+    }
+  })
+
+  let commandSeq = 0
   shadcnCompiler('[data-slot="command"], [data-slot="command-dialog"]', (root) => {
     const input = root.querySelector('[data-slot="command-input"]')
     const list = root.querySelector('[data-slot="command-list"]')
@@ -3351,24 +3519,26 @@
     const empty = root.querySelector('[data-slot="command-empty"]')
     const cleanup = []
 
-    // Every item needs an id for aria-activedescendant to point at one.
-    let seq = 0
+    // Every item needs an id for aria-activedescendant to point at one. The counter is the
+    // page's, or two palettes would both mint cmd-1.
     const number = () => {
       for (const item of list.querySelectorAll('[data-slot="command-item"]')) {
-        if (!item.id) item.id = `cmd-${++seq}-${Math.abs(fold(item.textContent).length)}`
+        if (!item.id) item.id = `cmd-${++commandSeq}`
       }
     }
     number()
     input.setAttribute('role', 'combobox')
     input.setAttribute('aria-expanded', 'true')
-    input.setAttribute('aria-controls', list.id || (list.id = 'cmd-list-' + seq))
+    input.setAttribute('aria-controls', list.id || (list.id = 'cmd-list-' + ++commandSeq))
 
     const highlight = (item, scroll = true) => {
       for (const other of list.querySelectorAll('[data-slot="command-item"]')) {
         delete other.dataset.selected
+        other.setAttribute('aria-selected', 'false')
       }
       if (!item) { input.removeAttribute('aria-activedescendant'); return }
       item.dataset.selected = 'true'
+      item.setAttribute('aria-selected', 'true')
       input.setAttribute('aria-activedescendant', item.id)
       // The first filter() runs at compile time, while a CommandDialog is still closed. Scrolling a
       // palette that is not on screen forces a synchronous layout of the whole page for nothing:
@@ -4016,6 +4186,8 @@
 
     const isOpen = () => panel.matches(':popover-open')
 
+    let typed = ''
+    let typedTimer
     function onKey(e) {
       if (!isOpen()) {
         if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open() }
@@ -4027,6 +4199,17 @@
       else if (e.key === 'ArrowUp') { e.preventDefault(); active(index - 1) }
       else if (e.key === 'Home') { e.preventDefault(); active(0) }
       else if (e.key === 'End') { e.preventDefault(); active(items.length - 1) }
+      else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault()
+        clearTimeout(typedTimer)
+        typedTimer = setTimeout(() => { typed = '' }, 500)
+        typed += fold(e.key)
+        const from = index + (typed.length === 1 ? 1 : 0)
+        for (let step = 0; step < items.length; step++) {
+          const at = (from + step + items.length) % items.length
+          if (!items[at].option.disabled && fold(items[at].option.text.trim()).startsWith(typed)) { active(at); break }
+        }
+      }
       else if (e.key === 'Enter') {
         e.preventDefault()
         // Or the trigger's own keydown sees a closed list and opens it again.
@@ -4398,14 +4581,32 @@
         label.removeAttribute('data-empty')
       }
 
-      // A range needs two dates, so picking one is not finishing. A single date is.
-      if (range) return
+      // A range needs two dates, so picking one is not finishing. A single date is. Arrow keys
+      // check each radio they pass, so that is moving, not choosing.
+      if (range || arrowing) return
       panel.hidePopover()
       trigger?.focus()
     }
 
+    let arrowing = false
+    const onKeyDown = (event) => {
+      if (event.key.startsWith('Arrow')) arrowing = true
+      else if (!range && (event.key === 'Enter' || event.key === ' ') && event.target.matches('input[type="radio"]')) {
+        event.preventDefault()
+        event.target.checked = true
+        panel.hidePopover()
+        trigger?.focus()
+      }
+    }
+    const onKeyUp = () => { arrowing = false }
     calendar.addEventListener('change', onChange)
-    return () => calendar.removeEventListener('change', onChange)
+    calendar.addEventListener('keydown', onKeyDown)
+    calendar.addEventListener('keyup', onKeyUp)
+    return () => {
+      calendar.removeEventListener('change', onChange)
+      calendar.removeEventListener('keydown', onKeyDown)
+      calendar.removeEventListener('keyup', onKeyUp)
+    }
   })
 
   // A slider that drives a progress bar. shadcn holds both in one state variable; here the
@@ -4666,6 +4867,7 @@
     // rather than each path remembering to update three elements.
     let lastPaintedSrc = null
     const paint = () => {
+      if (root.dataset.required === 'true') picker.required = !value.value
       const url = submitWithForm ? localPreview : value.value
       zone.dataset.filled = url ? 'true' : 'false'
       if (preview) {
@@ -4858,26 +5060,34 @@
       for (const button of buttons) {
         const back = button.dataset.carouselScroll === '-1'
         // A fractional scroll position never reaches the exact maximum, so round.
-        button.disabled = back ? pos <= 1 : pos >= max - 1
+        const spent = back ? pos <= 1 : pos >= max - 1
+        button.setAttribute('aria-disabled', String(spent))
+        // Disabling the focused button would drop focus to <body>; it is disabled once left.
+        button.disabled = spent && document.activeElement !== button
       }
     }
 
     const onClick = (event) => {
       const button = event.currentTarget
+      if (button.getAttribute('aria-disabled') === 'true') return
       const by = Number(button.dataset.carouselScroll) * step()
-      scroller.scrollBy(vertical ? { top: by, behavior: 'smooth' }
-                                 : { left: by * sign(), behavior: 'smooth' })
+      const behavior = reducedMotion() ? 'auto' : 'smooth'
+      scroller.scrollBy(vertical ? { top: by, behavior } : { left: by * sign(), behavior })
     }
 
     for (const button of buttons) {
       button.hidden = false
       button.addEventListener('click', onClick)
+      button.addEventListener('blur', sync)
     }
     scroller.addEventListener('scroll', sync, { passive: true })
     sync()
 
     return () => {
-      for (const button of buttons) button.removeEventListener('click', onClick)
+      for (const button of buttons) {
+        button.removeEventListener('click', onClick)
+        button.removeEventListener('blur', sync)
+      }
       scroller.removeEventListener('scroll', sync)
     }
   })

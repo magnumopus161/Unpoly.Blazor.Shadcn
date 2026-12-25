@@ -30,7 +30,7 @@ else
 {
     <select data-slot="select" data-size="@Size" data-wrapper-class="@Class"
             data-align-item-with-trigger="@(AlignItemWithTrigger ? null : "false")" class="@Classes"
-            @attributes="AdditionalAttributes">@ChildContent</select>
+            @attributes="AdditionalAttributes"><CascadingValue TValue="SelectionContext" Value="new SelectionContext(Value)">@ChildContent</CascadingValue></select>
 }
 
 @code {

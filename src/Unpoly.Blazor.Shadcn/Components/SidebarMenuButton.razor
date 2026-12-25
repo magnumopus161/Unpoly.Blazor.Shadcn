@@ -1,4 +1,5 @@
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 
 @* A row in the sidebar. An <a> when it goes somewhere — which is nearly always — so Unpoly
    follows it, middle-click opens a tab and the status bar shows the destination.
@@ -68,11 +69,10 @@ else
     /// </summary>
     [Parameter] public string? Tooltip { get; set; }
 
-    static int seq;
     string? tipId;
 
     /// <summary>Minted once per instance, so a re-render does not hand out a new id.</summary>
-    string? TipId => Tooltip is null ? null : (tipId ??= $"sidebar-tip-{++seq}");
+    string? TipId => Tooltip is null ? null : (tipId ??= IdScope.Next(IdNav, "sidebar-tip", Href, Target, Tooltip));
 
     const string Base =
         "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 " +

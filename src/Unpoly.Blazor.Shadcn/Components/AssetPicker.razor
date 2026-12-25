@@ -1,6 +1,7 @@
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 <div data-slot="asset-picker" data-selected-ids="@System.Text.Json.JsonSerializer.Serialize(SelectedIds)" class="@Class" @attributes="AdditionalAttributes">
-    <Dialog Id="@Id" Dismissable="true" aria-label="@Label">
+    <Dialog Id="@ElementId" Dismissable="true" aria-label="@Label">
         <header data-assets-heading><h2>@Label</h2></header>
         <div data-assets-filters>@FilterContent</div>
         <div data-assets-grid><MediaGrid Items="@Items" SelectedIds="@SelectedIds" Selectable="true" Loading="@Loading" Error="@Error" NextPageHref="@NextPageHref" /></div>
@@ -15,7 +16,13 @@
     </Dialog>
 </div>
 @code {
-    [Parameter] public string Id { get; set; } = $"assets-{Guid.NewGuid():N}";
+    /// <summary>Set it when something outside targets this element. Left out, it is derived
+    /// from the other parameters, so it is the same on the next render.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    string? _autoId;
+
+    string ElementId => Id is { Length: > 0 } ? Id : _autoId ??= IdScope.Next(IdNav, "assets", Label, SelectionLabel, ClearLabel, ConfirmLabel, Loading, Error, NextPageHref);
     [Parameter] public string Label { get; set; } = "Choose assets";
     [Parameter] public string SelectionLabel { get; set; } = "Selected assets:";
     [Parameter] public string ClearLabel { get; set; } = "Clear selection";

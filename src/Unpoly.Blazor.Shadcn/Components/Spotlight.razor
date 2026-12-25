@@ -1,4 +1,5 @@
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 
 @* Spotlight — a soft pool of light behind a panel, drawn as one SVG radial gradient.
 
@@ -26,7 +27,7 @@
      xmlns="http://www.w3.org/2000/svg"
      @attributes="AdditionalAttributes">
     <defs>
-        <radialGradient id="@_gradientId"
+        <radialGradient id="@GradientId"
                         cx="0"
                         cy="0"
                         r="1"
@@ -51,14 +52,13 @@
     // would send both ellipses to the FIRST one's gradient and the second would silently take the
     // first one's colour. Numbered per instance rather than randomised, so the markup is the same
     // on every run and a snapshot test has something stable to compare.
-    static int _seq;
+    string? _id;
 
-    readonly string _gradientId =
-        "shadcn-spotlight-" + System.Threading.Interlocked.Increment(ref _seq);
+    string GradientId => _id ??= IdScope.Next(IdNav, "shadcn-spotlight", Fill);
 
     // The id lives in exactly one place, and the reference is built from it rather than typed
     // twice — a mismatch here is an uncoloured ellipse and nothing else.
-    string FillUrl => $"url(#{_gradientId})";
+    string FillUrl => $"url(#{GradientId})";
 
     string Classes => Cn("pointer-events-none absolute -top-40 -z-10 h-[169%] w-full blur-[2px]", Class);
 }

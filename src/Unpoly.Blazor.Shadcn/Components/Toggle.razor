@@ -7,16 +7,16 @@
 
    The pressed appearance comes from `checked:` in the recipe rather than from data-state. *@
 
-<label data-slot="toggle" class="@Classes" @attributes="AdditionalAttributes">
+<label data-slot="toggle" class="@Classes" @attributes="WrapperAttributes">
     @if (CheckedChanged.HasDelegate)
     {
         <input type="checkbox" class="sr-only peer" name="@Name" value="@Value" checked="@Checked"
-               disabled="@Disabled" role="button" aria-pressed="@(Checked ? "true" : "false")" @onchange="OnChange" />
+               disabled="@Disabled" role="button" aria-pressed="@(Checked ? "true" : "false")" @onchange="OnChange" @attributes="InputAttributes" />
     }
     else
     {
         <input type="checkbox" class="sr-only peer" name="@Name" value="@Value" checked="@Checked"
-               disabled="@Disabled" role="button" aria-pressed="@(Checked ? "true" : "false")" />
+               disabled="@Disabled" role="button" aria-pressed="@(Checked ? "true" : "false")" @attributes="InputAttributes" />
     }
     @ChildContent
 </label>

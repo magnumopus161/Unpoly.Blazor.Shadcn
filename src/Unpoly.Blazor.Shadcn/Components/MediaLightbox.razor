@@ -1,6 +1,7 @@
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 <div data-slot="media-lightbox" data-index="@InitialIndex" class="@Class" @attributes="AdditionalAttributes">
-    <Dialog Id="@Id" Dismissable="true" aria-label="@Label">
+    <Dialog Id="@ElementId" Dismissable="true" aria-label="@Label">
         <div data-media-stage></div>
         <div data-media-navigation>
             <p data-media-status role="status" aria-live="polite"></p>
@@ -18,7 +19,13 @@
     }
 </div>
 @code {
-    [Parameter] public string Id { get; set; } = $"media-{Guid.NewGuid():N}";
+    /// <summary>Set it when something outside targets this element. Left out, it is derived
+    /// from the other parameters, so it is the same on the next render.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    string? _autoId;
+
+    string ElementId => Id is { Length: > 0 } ? Id : _autoId ??= IdScope.Next(IdNav, "media", RetryLabel, Label, InitialIndex);
     [Parameter] public string RetryLabel { get; set; } = "Retry";
     [Parameter] public string Label { get; set; } = "Media preview";
     [Parameter] public IReadOnlyList<MediaAsset> Items { get; set; } = Array.Empty<MediaAsset>();

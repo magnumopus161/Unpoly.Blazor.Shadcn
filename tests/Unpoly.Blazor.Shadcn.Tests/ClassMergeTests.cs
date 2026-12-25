@@ -100,3 +100,14 @@ public class ClassMergeTests : BunitContext
         Assert.Equal("", ClassMerge.Of(null, null));
     }
 }
+
+[Trait("Layer", "Contract")]
+public class ClassMergeLogicalSideTests
+{
+    [Theory]
+    [InlineData("ps-3 pe-9", "px-0", "px-0")]
+    [InlineData("ms-2 me-2", "mx-0", "mx-0")]
+    [InlineData("start-2", "inset-x-0", "inset-x-0")]
+    public void A_later_horizontal_class_replaces_the_logical_ones(string recipe, string given, string expected) =>
+        Assert.Equal(expected, ClassMerge.Of(recipe, given));
+}

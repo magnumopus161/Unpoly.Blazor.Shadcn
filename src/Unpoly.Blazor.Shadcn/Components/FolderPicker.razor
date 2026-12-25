@@ -1,9 +1,10 @@
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 
 <div data-slot="folder-picker" data-disabled="@(Disabled ? "" : null)" class="@Class" @attributes="AdditionalAttributes">
     <InputGroup aria-invalid="@(Invalid ? "true" : null)" aria-busy="@(_busy ? "true" : null)">
         <InputGroupAddon><Icon Name="folder" /></InputGroupAddon>
-        <InputGroupControl Id="@Id" Name="@Name" Value="@Value" ValueChanged="OnInputChangedAsync" readonly
+        <InputGroupControl Id="@ElementId" Name="@Name" Value="@Value" ValueChanged="OnInputChangedAsync" readonly
                            placeholder="@Placeholder" aria-label="@AriaLabel"
                            aria-invalid="@(Invalid ? "true" : null)" />
         <InputGroupAddon Align="inline-end">
@@ -29,7 +30,13 @@
 </div>
 
 @code {
-    [Parameter] public string Id { get; set; } = $"folder-{Guid.NewGuid():N}";
+    /// <summary>Set it when something outside targets this element. Left out, it is derived
+    /// from the other parameters, so it is the same on the next render.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    string? _autoId;
+
+    string ElementId => Id is { Length: > 0 } ? Id : _autoId ??= IdScope.Next(IdNav, "folder", Name, Disabled, Invalid, Placeholder, BrowseLabel, BusyLabel, BrowseAriaLabel, AriaLabel, ErrorMessage);
     [Parameter] public string? Name { get; set; }
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }

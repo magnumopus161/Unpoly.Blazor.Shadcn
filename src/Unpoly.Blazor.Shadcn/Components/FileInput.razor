@@ -1,5 +1,6 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 
 <div data-slot="file-input" data-disabled="@(Disabled ? "" : null)" class="@Classes" @attributes="AdditionalAttributes">
     <div data-slot="file-input-control" class="@ControlClasses">
@@ -16,16 +17,22 @@
                 <p data-slot="file-input-description" class="truncate text-xs text-muted-foreground">@Hint</p>
             }
         </div>
-        <Label For="@Id" data-slot="file-input-trigger" Class="@TriggerClasses">
+        <Label For="@ElementId" data-slot="file-input-trigger" Class="@TriggerClasses">
             @ChooseLabel
         </Label>
-        <InputFile id="@Id" OnChange="HandleChangeAsync" accept="@Accept" multiple="@Multiple"
+        <InputFile id="@ElementId" OnChange="HandleChangeAsync" accept="@Accept" multiple="@Multiple"
                    disabled="@Disabled" class="sr-only" aria-label="@AriaLabel" aria-invalid="@AriaInvalid" />
     </div>
 </div>
 
 @code {
-    [Parameter] public string Id { get; set; } = $"file-{Guid.NewGuid():N}";
+    /// <summary>Set it when something outside targets this element. Left out, it is derived
+    /// from the other parameters, so it is the same on the next render.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    string? _autoId;
+
+    string ElementId => Id is { Length: > 0 } ? Id : _autoId ??= IdScope.Next(IdNav, "file", Accept, Multiple, Disabled, Prompt, Hint, SelectedFileName, ChooseLabel, Icon, AriaLabel, AriaInvalid, ControlClass, TriggerClass, ShowSelectedFileName, ShowFileIcon);
     [Parameter] public EventCallback<InputFileChangeEventArgs> OnChange { get; set; }
     [Parameter] public string? Accept { get; set; }
     [Parameter] public bool Multiple { get; set; }

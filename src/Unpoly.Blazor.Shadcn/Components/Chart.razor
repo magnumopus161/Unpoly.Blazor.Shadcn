@@ -17,8 +17,8 @@
    The `--color-*` names are not decoration: they are the contract between whatever draws and
    whatever labels. *@
 
-<div data-slot="chart" data-chart="@Id" style="@Variables" class="@Classes"
-     @attributes="AdditionalAttributes">@ChildContent</div>
+<div data-slot="chart" data-chart="@Id" style="@Styles(Variables)" class="@Classes"
+     @attributes="AttributesExceptStyle">@ChildContent</div>
 
 @code {
     /// <summary>Identifies this chart when a page has several. Upstream uses it the same way.</summary>

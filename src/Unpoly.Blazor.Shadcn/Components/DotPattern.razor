@@ -1,4 +1,5 @@
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 
 @* DotPattern — a decorative lattice of dots, drawn as an SVG <pattern> of circles and stretched to
    fill whatever it is dropped into. It is the same absolute overlay as GridPattern with lines
@@ -59,10 +60,9 @@
     /// <summary>Each instance needs its own <c>&lt;pattern&gt;</c> id: the ids share one document,
     /// and two lattices given the same id resolve to the first definition, so the second one
     /// silently draws the first one's spacing, radius and colour.</summary>
-    static int _nextId;
-    readonly string _patternId = "dot-pattern-" + System.Threading.Interlocked.Increment(ref _nextId);
+    string? _patternId;
 
-    string PatternId => _patternId;
+    string PatternId => _patternId ??= IdScope.Next(IdNav, "dot-pattern", DotRadius, Spacing, Fill, Opacity);
 
     // A non-positive tile is not a lattice, and SVG treats a zero-width pattern as a hard parse
     // error that takes the dots with it, so the floor is one device pixel.

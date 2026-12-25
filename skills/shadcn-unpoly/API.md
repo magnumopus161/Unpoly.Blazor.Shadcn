@@ -52,8 +52,8 @@ renders `<dialog>` · `data-slot="alert-dialog"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Size` | `string` | `"default"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Size` | `string` | `"default"` |  |
 
 ## `<AlertDialogAction>`
 renders `<button>` · `data-slot="alert-dialog-action"`
@@ -102,8 +102,8 @@ renders `<button>` · `data-slot="alert-dialog-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Variant` | `string` | `"default"` | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Variant` | `string` | `"default"` |  |
 | `Size` | `string` | `"default"` |  |
 
 ## `<AlertTitle>`
@@ -123,7 +123,7 @@ renders `<div>` · `data-slot="asset-picker"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `$"assets-{Guid.NewGuid():N}"` |  |
+| `Id` | `string?` | — |  |
 | `Label` | `string` | `"Choose assets"` |  |
 | `SelectionLabel` | `string` | `"Selected assets:"` |  |
 | `ClearLabel` | `string` | `"Clear selection"` |  |
@@ -149,8 +149,8 @@ renders `<a>` · `data-slot="attachment-action"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `default!` |  |
-| `Href` | `string?` | — | **required** |
+| `AriaLabel` | `string` | `default!` | **required** |
+| `Href` | `string?` | — |  |
 | `Variant` | `string` | `"ghost"` |  |
 | `Size` | `string` | `"icon-sm"` |  |
 
@@ -281,8 +281,8 @@ renders `<div>` · `data-slot="bottom-menu-panel"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Value` | `string` | `default!` |  |
-| `Label` | `string?` | — | **required** |
+| `Value` | `string` | `default!` | **required** |
+| `Label` | `string?` | — |  |
 | `IconContent` | `RenderFragment?` | — |  |
 
 ## `<BottomNavBar>`
@@ -581,17 +581,18 @@ renders `<div>` · `data-slot="combobox"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Multiple` | `bool` | — | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Multiple` | `bool` | — |  |
 | `Creatable` | `bool` | — |  |
+| `Name` | `string?` | — |  |
 
 ## `<ComboboxChip>`
 renders `<span>` · `data-slot="combobox-chip"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Value` | `string` | `default!` |  |
-| `Name` | `string?` | — | **required** |
+| `Value` | `string` | `default!` | **required** |
+| `Name` | `string?` | — |  |
 | `Label` | `string?` | — |  |
 
 ## `<ComboboxChipInput>`
@@ -628,7 +629,7 @@ renders `<div>` · `data-slot="combobox-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
+| `Id` | `string` | `default!` | **required** |
 
 ## `<ComboboxEmpty>`
 renders `<div>` · `data-slot="combobox-empty"`
@@ -663,8 +664,8 @@ renders `<button>` · `data-slot="combobox-item"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Value` | `string` | `default!` |  |
-| `Label` | `string?` | — | **required** |
+| `Value` | `string` | `default!` | **required** |
+| `Label` | `string?` | — |  |
 | `Keywords` | `string?` | — |  |
 | `Selected` | `bool` | — |  |
 | `Disabled` | `bool` | — |  |
@@ -694,7 +695,7 @@ renders `<button>` · `data-slot="combobox-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
+| `Target` | `string` | `default!` | **required** |
 
 ## `<ComboboxTriggerIcon>`
 `data-slot="combobox-trigger-icon"`
@@ -716,8 +717,8 @@ renders `<dialog>` · `data-slot="command-dialog"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Key` | `string` | `"mod+k"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Key` | `string` | `"mod+k"` |  |
 | `Title` | `string` | `"Command palette"` |  |
 | `Description` | `string` | `"Search for a command to run."` |  |
 
@@ -770,7 +771,7 @@ renders `<div>` · `data-slot="context-menu"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
+| `Target` | `string` | `default!` | **required** |
 
 ## `<ContextMenuCheckboxItem>`
 renders `<input>` · `data-slot="context-menu-checkbox-item"`
@@ -787,8 +788,8 @@ renders `<div>` · `data-slot="context-menu-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Side` | `string?` | — | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Side` | `string?` | — |  |
 
 ## `<ContextMenuGroup>`
 renders `<div>` · `data-slot="context-menu-group"`
@@ -848,15 +849,15 @@ renders `<div>` · `data-slot="context-menu-sub-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
+| `Id` | `string` | `default!` | **required** |
 
 ## `<ContextMenuSubTrigger>`
 renders `<button>` · `data-slot="context-menu-sub-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Inset` | `bool` | — | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Inset` | `bool` | — |  |
 
 ## `<ContextMenuTrigger>`
 renders `<div>` · `data-slot="context-menu-trigger"`
@@ -868,8 +869,8 @@ renders `<button>` · `data-slot="copy-button"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Value` | `string` | `default!` |  |
-| `Label` | `string?` | — | **required** |
+| `Value` | `string` | `default!` | **required** |
+| `Label` | `string?` | — |  |
 | `CopiedLabel` | `string` | `"Copied"` |  |
 | `AriaLabel` | `string` | `"Copy"` |  |
 | `Variant` | `string` | `"outline"` |  |
@@ -889,8 +890,8 @@ renders `<div>` · `data-slot="description-item"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Term` | `string` | `default!` |  |
-| `Value` | `string?` | — | **required** |
+| `Term` | `string` | `default!` | **required** |
+| `Value` | `string?` | — |  |
 | `Mono` | `bool` | — |  |
 
 ## `<DescriptionList>`
@@ -906,8 +907,8 @@ renders `<dialog>` · `data-slot="dialog"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Dismissable` | `bool?` | — | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Dismissable` | `bool?` | — |  |
 | `ShowCloseButton` | `bool` | `true` |  |
 | `CloseLabel` | `string` | `"Close"` |  |
 
@@ -947,8 +948,8 @@ renders `<button>` · `data-slot="dialog-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Variant` | `string` | `"default"` | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Variant` | `string` | `"default"` |  |
 | `Size` | `string` | `"default"` |  |
 
 ## `<DotPattern>`
@@ -981,8 +982,8 @@ renders `<dialog>` · `data-slot="drawer"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Direction` | `string` | `"bottom"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Direction` | `string` | `"bottom"` |  |
 | `Dismissable` | `bool` | `true` |  |
 | `Modal` | `bool` | `true` |  |
 | `SnapPoints` | `string?` | — |  |
@@ -1021,8 +1022,8 @@ renders `<button>` · `data-slot="drawer-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Variant` | `string` | `"outline"` | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Variant` | `string` | `"outline"` |  |
 | `Size` | `string` | `"default"` |  |
 
 ## `<DropdownMenu>`
@@ -1045,8 +1046,8 @@ renders `<div>` · `data-slot="dropdown-menu-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Align` | `string` | `"start"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Align` | `string` | `"start"` |  |
 | `Side` | `string` | `"bottom"` |  |
 | `SideOffset` | `int` | `4` |  |
 
@@ -1108,23 +1109,23 @@ renders `<div>` · `data-slot="dropdown-menu-sub-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
+| `Id` | `string` | `default!` | **required** |
 
 ## `<DropdownMenuSubTrigger>`
 renders `<button>` · `data-slot="dropdown-menu-sub-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Inset` | `bool` | — | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Inset` | `bool` | — |  |
 
 ## `<DropdownMenuTrigger>`
 renders `<button>` · `data-slot="dropdown-menu-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Variant` | `string` | `"outline"` | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Variant` | `string` | `"outline"` |  |
 | `Size` | `string` | `"default"` |  |
 
 ## `<Empty>`
@@ -1159,7 +1160,7 @@ renders `<div>` · `data-slot="empty-state"`
 |---|---|---|---|
 | `IconName` | `string?` | — |  |
 | `Title` | `string` | `default!` | **required** |
-| `Description` | `string?` | — | **required** |
+| `Description` | `string?` | — |  |
 | `PrimaryAction` | `RenderFragment?` | — |  |
 | `SecondaryAction` | `RenderFragment?` | — |  |
 
@@ -1236,7 +1237,7 @@ renders `<div>` · `data-slot="file-input"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `$"file-{Guid.NewGuid():N}"` |  |
+| `Id` | `string?` | — |  |
 | `OnChange` | `EventCallback<InputFileChangeEventArgs>` | — |  |
 | `Accept` | `string?` | — |  |
 | `Multiple` | `bool` | — |  |
@@ -1258,10 +1259,10 @@ renders `<div>` · `data-slot="file-upload"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Name` | `string` | `default!` |  |
-| `Value` | `string?` | — | **required** |
+| `Name` | `string` | `default!` | **required** |
+| `Value` | `string?` | — |  |
 | `Action` | `string` | `default!` | **required** |
-| `SubmitWithForm` | `bool` | — | **required** |
+| `SubmitWithForm` | `bool` | — |  |
 | `Required` | `bool` | — |  |
 | `Accept` | `string` | `"image/*"` |  |
 | `MaxBytes` | `int` | `8 * 1024 * 1024` |  |
@@ -1311,7 +1312,7 @@ renders `<div>` · `data-slot="folder-picker"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `$"folder-{Guid.NewGuid():N}"` |  |
+| `Id` | `string?` | — |  |
 | `Name` | `string?` | — |  |
 | `Value` | `string?` | — |  |
 | `ValueChanged` | `EventCallback<string?>` | — |  |
@@ -1429,8 +1430,8 @@ renders `<div>` · `data-slot="hover-card-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Align` | `string` | `"center"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Align` | `string` | `"center"` |  |
 | `Side` | `string` | `"bottom"` |  |
 | `SideOffset` | `int` | `4` |  |
 
@@ -1439,8 +1440,8 @@ renders `<a>` · `data-slot="hover-card-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Href` | `string?` | — | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Href` | `string?` | — |  |
 | `OpenDelay` | `int` | `600` |  |
 | `CloseDelay` | `int` | `300` |  |
 
@@ -1449,8 +1450,8 @@ renders `<svg>`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Name` | `string` | `default!` |  |
-| `Title` | `string?` | — | **required** |
+| `Name` | `string` | `default!` | **required** |
+| `Title` | `string?` | — |  |
 | `StrokeWidth` | `double` | `2` |  |
 
 ## `<ImageCanvas>`
@@ -1469,9 +1470,9 @@ renders `<img-comparison-slider>` · `data-slot="image-compare"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `BeforeSrc` | `string` | `default!` |  |
+| `BeforeSrc` | `string` | `default!` | **required** |
 | `AfterSrc` | `string` | `default!` | **required** |
-| `BeforeLabel` | `string` | `"Before"` | **required** |
+| `BeforeLabel` | `string` | `"Before"` |  |
 | `AfterLabel` | `string` | `"After"` |  |
 | `Label` | `string` | `"Image comparison position"` |  |
 | `ShowLabels` | `bool` | `true` |  |
@@ -1695,7 +1696,7 @@ renders `<div>` · `data-slot="media-lightbox"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `$"media-{Guid.NewGuid():N}"` |  |
+| `Id` | `string?` | — |  |
 | `RetryLabel` | `string` | `"Retry"` |  |
 | `Label` | `string` | `"Media preview"` |  |
 | `Items` | `IReadOnlyList<MediaAsset>` | `Array.Empty<MediaAsset>()` |  |
@@ -1731,8 +1732,8 @@ renders `<div>` · `data-slot="menubar-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Align` | `string` | `"start"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Align` | `string` | `"start"` |  |
 | `SideOffset` | `int` | `8` |  |
 
 ## `<MenubarGroup>`
@@ -1798,22 +1799,22 @@ renders `<div>` · `data-slot="menubar-sub-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
+| `Id` | `string` | `default!` | **required** |
 
 ## `<MenubarSubTrigger>`
 renders `<button>` · `data-slot="menubar-sub-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Inset` | `bool` | — | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Inset` | `bool` | — |  |
 
 ## `<MenubarTrigger>`
 renders `<button>` · `data-slot="menubar-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
+| `Target` | `string` | `default!` | **required** |
 
 ## `<Message>`
 renders `<article>` · `data-slot="message"`
@@ -1925,8 +1926,8 @@ renders `<div>` · `data-slot="navigation-menu-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Align` | `string` | `"start"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Align` | `string` | `"start"` |  |
 
 ## `<NavigationMenuItem>`
 renders `<li>` · `data-slot="navigation-menu-item"`
@@ -1938,8 +1939,8 @@ renders `<a>` · `data-slot="navigation-menu-link"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Href` | `string` | `default!` |  |
-| `Active` | `bool` | — | **required** |
+| `Href` | `string` | `default!` | **required** |
+| `Active` | `bool` | — |  |
 
 ## `<NavigationMenuList>`
 renders `<ul>` · `data-slot="navigation-menu-list"`
@@ -1951,7 +1952,7 @@ renders `<button>` · `data-slot="navigation-menu-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
+| `Target` | `string` | `default!` | **required** |
 
 ## `<NumberTicker>`
 renders `<span>` · `data-slot="number-ticker"`
@@ -1971,8 +1972,8 @@ renders `<header>` · `data-slot="page-header"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Title` | `string` | `default!` |  |
-| `Description` | `string?` | — | **required** |
+| `Title` | `string` | `default!` | **required** |
+| `Description` | `string?` | — |  |
 | `Eyebrow` | `string?` | — |  |
 | `BreadcrumbContent` | `RenderFragment?` | — |  |
 | `BadgeContent` | `RenderFragment?` | — |  |
@@ -2048,8 +2049,8 @@ renders `<div>` · `data-slot="popover-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Align` | `string` | `"center"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Align` | `string` | `"center"` |  |
 | `Side` | `string` | `"bottom"` |  |
 | `SideOffset` | `int` | `4` |  |
 
@@ -2073,8 +2074,8 @@ renders `<button>` · `data-slot="popover-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Variant` | `string` | `"outline"` | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Variant` | `string` | `"outline"` |  |
 | `Size` | `string` | `"default"` |  |
 
 ## `<PricingTable>`
@@ -2082,9 +2083,9 @@ renders `<form>` · `data-slot="pricing-table"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Plans` | `IReadOnlyList<PricingPlan>` | `default!` |  |
+| `Plans` | `IReadOnlyList<PricingPlan>` | `default!` | **required** |
 | `Features` | `IReadOnlyList<PricingFeature>` | `default!` | **required** |
-| `Action` | `string?` | — | **required** |
+| `Action` | `string?` | — |  |
 | `Billing` | `string` | `"monthly"` |  |
 | `SelectedPlan` | `string?` | — |  |
 | `Currency` | `string` | `"$"` |  |
@@ -2116,8 +2117,8 @@ renders `<div>` · `data-slot="qr-code"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Value` | `string` | `""` |  |
-| `Size` | `int` | `128` | **required** |
+| `Value` | `string` | `""` | **required** |
+| `Size` | `int` | `128` |  |
 | `ErrorCorrectionLevel` | `QrCodeErrorCorrection` | `QrCodeErrorCorrection.Medium` |  |
 | `CorrectLevel` | `string?` | — |  |
 | `ForegroundColor` | `string?` | — |  |
@@ -2250,8 +2251,8 @@ renders `<div>` · `data-slot="setting-row"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Title` | `string` | `default!` |  |
-| `Description` | `string?` | — | **required** |
+| `Title` | `string` | `default!` | **required** |
+| `Description` | `string?` | — |  |
 | `For` | `string?` | — |  |
 | `Disabled` | `bool` | — |  |
 | `Layout` | `string` | `"inline"` |  |
@@ -2262,8 +2263,8 @@ renders `<section>` · `data-slot="setting-section"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Title` | `string` | `default!` |  |
-| `Description` | `string?` | — | **required** |
+| `Title` | `string` | `default!` | **required** |
+| `Description` | `string?` | — |  |
 | `Id` | `string?` | — |  |
 | `ActionsContent` | `RenderFragment?` | — |  |
 
@@ -2272,8 +2273,8 @@ renders `<dialog>` · `data-slot="sheet"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Side` | `string` | `"right"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Side` | `string` | `"right"` |  |
 | `Dismissable` | `bool` | `true` |  |
 | `ShowCloseButton` | `bool` | `true` |  |
 | `CloseLabel` | `string` | `"Close"` |  |
@@ -2311,8 +2312,8 @@ renders `<button>` · `data-slot="sheet-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Variant` | `string` | `"outline"` | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Variant` | `string` | `"outline"` |  |
 | `Size` | `string` | `"default"` |  |
 
 ## `<Sidebar>`
@@ -2345,7 +2346,7 @@ renders `<button>` · `data-slot="sidebar-group-action"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `default!` |  |
+| `AriaLabel` | `string` | `default!` | **required** |
 
 ## `<SidebarGroupContent>`
 renders `<div>` · `data-slot="sidebar-group-content"`
@@ -2382,8 +2383,8 @@ renders `<button>` · `data-slot="sidebar-menu-action"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `default!` |  |
-| `ShowOnHover` | `bool` | — | **required** |
+| `AriaLabel` | `string` | `default!` | **required** |
+| `ShowOnHover` | `bool` | — |  |
 
 ## `<SidebarMenuBadge>`
 renders `<div>` · `data-slot="sidebar-menu-badge"`
@@ -2427,8 +2428,8 @@ renders `<a>` · `data-slot="sidebar-menu-sub-button"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Href` | `string` | `default!` |  |
-| `Size` | `string` | `"md"` | **required** |
+| `Href` | `string` | `default!` | **required** |
+| `Size` | `string` | `"md"` |  |
 | `Active` | `bool` | — |  |
 
 ## `<SidebarMenuSubItem>`
@@ -2491,8 +2492,8 @@ renders `<div>` · `data-slot="snippet"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Items` | `IReadOnlyList<SnippetItem>` | `[]` |  |
-| `DefaultValue` | `string?` | — | **required** |
+| `Items` | `IReadOnlyList<SnippetItem>` | `[]` | **required** |
+| `DefaultValue` | `string?` | — |  |
 | `CopyTimeout` | `int` | `2000` |  |
 | `TabContent` | `RenderFragment<SnippetItem>?` | — |  |
 | `PanelContent` | `RenderFragment<SnippetItem>?` | — |  |
@@ -2531,9 +2532,9 @@ renders `<a>` · `data-slot="stat-card"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `default!` |  |
+| `Label` | `string` | `default!` | **required** |
 | `Value` | `string` | `default!` | **required** |
-| `Delta` | `string?` | — | **required** |
+| `Delta` | `string?` | — |  |
 | `DeltaTone` | `string` | `"neutral"` |  |
 | `Hint` | `string?` | — |  |
 | `IconName` | `string?` | — |  |
@@ -2597,6 +2598,7 @@ renders `<section>` · `data-slot="subscription-details"`
 | `FeaturedImage` | `string?` | — |  |
 | `Question` | `string?` | `"How many interiors can I generate with a basic plan?"` |  |
 | `Answer` | `RenderFragment?` | — |  |
+| `Name` | `string?` | — |  |
 
 ## `<Switch>`
 renders `<input>` · `data-slot="switch"`
@@ -2762,8 +2764,8 @@ renders `<div>` · `data-slot="tooltip-content"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Id` | `string` | `default!` |  |
-| `Side` | `string` | `"top"` | **required** |
+| `Id` | `string` | `default!` | **required** |
+| `Side` | `string` | `"top"` |  |
 | `SideOffset` | `int` | `6` |  |
 
 ## `<TooltipTrigger>`
@@ -2771,8 +2773,8 @@ renders `<button>` · `data-slot="tooltip-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Target` | `string` | `default!` |  |
-| `Delay` | `int` | — | **required** |
+| `Target` | `string` | `default!` | **required** |
+| `Delay` | `int` | — |  |
 | `Variant` | `string?` | — |  |
 | `Size` | `string` | `"default"` |  |
 

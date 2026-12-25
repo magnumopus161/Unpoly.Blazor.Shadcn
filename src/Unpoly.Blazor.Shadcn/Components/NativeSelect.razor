@@ -13,7 +13,7 @@
     else
     {
         <select data-slot="native-select" data-size="@Size" class="@Classes"
-                @attributes="AdditionalAttributes">@ChildContent</select>
+                @attributes="AdditionalAttributes"><CascadingValue TValue="SelectionContext" Value="new SelectionContext(Value)">@ChildContent</CascadingValue></select>
     }
     <Icon Name="chevron-down" data-slot="native-select-icon"
           Class="pointer-events-none absolute top-1/2 end-3 size-4 -translate-y-1/2 opacity-50" />

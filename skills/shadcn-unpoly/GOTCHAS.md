@@ -38,47 +38,17 @@ Writing Razor · Behaviour · Known library bugs · Security · Build and stylin
 
 ## Known library bugs
 
-Verified 2026-12-25 by audit, open then. These are defects, not intended usage: check the source
+Open after the 2026-12-25 audit. These are defects or limits, not intended usage: check the source
 before working around one, and delete the entry once fixed.
-
-### Form controls
 
 | Symptom | Do |
 |---|---|
 | `<InputOtp>` posts empty without JS | `<Input inputmode="numeric">` if it must work without script |
-| `form.reset()` leaves `Combobox` showing one value and posting another | swap a fresh form from the server |
 | `<Combobox>` cannot change value without JS | `<NativeSelect>` when no-JS must work |
-| `FileUpload` `Required` with an existing `Value` blocks submit until a file is picked again | set `Required` only when `Value` is empty |
-| `required`, `form`, `id`, `up-validate` land on a wrapper, not the input: `Toggle`, `ToggleGroupItem`, `RadioCard`, `InputOtp`, `ColorPicker`, multi-thumb `Slider`, `FileUpload` | put them on the `<form>`, or use a plain control |
 | `<Calendar CaptionLayout="dropdown">` inside a `<form>` nests a form, which the browser drops | keep the calendar outside the form |
-
-### Components and styling
-
-| Symptom | Do |
-|---|---|
-| `<Select Value="b">` without `ValueChanged` selects nothing on static SSR | `selected` on the matching `<SelectItem>` |
-| Your `style="..."` replaces the internal one: `ToggleGroup` loses its gap, `Chart` its colours | style a wrapper |
-| `Class="px-0"` does not beat a component's `ps-*`/`pe-*` (nor `inset-x-0` its `start-*`) | pass `ps-0 pe-0` |
-| `<HoverCardContent SideOffset>` has no effect | |
-| `<Button Href="..." disabled>` is still clickable | do not render the link |
-| RTL: `Sheet` borders and `Side="left"` are wrong, a collapsed offcanvas `Sidebar` stays visible | check RTL pages by hand |
-| `FileInput`, `FolderPicker`, `AssetPicker`, `MediaLightbox` get a new random `Id` each render | pass `Id` when `up-target` or `up-validate` points at it |
-| Two `<Calendar>` without `Name` share an id and change month together | give each a `Name` |
-
-### Accessibility and keyboard
-
-Shadcn parity is the goal, not yet the fact: test the keyboard before relying on a widget.
-
-| Symptom | Do |
-|---|---|
 | Attributes passed to Dialog, Sheet, Drawer go to the inner panel, not `<dialog>` | name the dialog with its `Title` component |
-| Tab does not close a menu; menus have no typeahead | |
-| `Select` has no typeahead | `<NativeSelect>` where this matters |
-| Date picker closes on the first arrow key | `<Input type="date">` |
-| `Toggle` `aria-pressed` never changes | |
-| `Combobox`: ArrowUp can pick the wrong item; `Command` sets no `aria-selected` | |
-| Toast timer keeps running under keyboard focus | do not put the only copy of a message or action in a toast |
 | Without JS, Dialog/Sheet/Drawer triggers do nothing and Tabs show only the default panel | link to a real page for anything essential |
+| Some upstream `data-slot`s are missing where a native control draws the part (slider track and thumb, switch thumb, indicators) | select the control, not the part |
 
 ## Security
 

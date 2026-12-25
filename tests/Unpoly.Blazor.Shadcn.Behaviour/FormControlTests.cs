@@ -273,7 +273,7 @@ public class FormControlTests(DemoFixture fixture) : DemoPage(fixture)
 
         foreach (var (label, word) in new[] { ("Light", "font-light"), ("Bold", "font-bold") })
         {
-            await box.Locator($"[data-slot=\"toggle-group-item\"][aria-label=\"{label}\"]").ClickAsync();
+            await box.Locator($"[data-slot=\"toggle-group-item\"]:has(input[aria-label=\"{label}\"])").ClickAsync();
             await Page.WaitForTimeoutAsync(250);
 
             var shown = await box.Locator("[data-slot=\"field-description\"]")

@@ -1,9 +1,11 @@
 @inherits UiComponentBase
 
-<option data-slot="native-select-option" value="@Value" selected="@Selected" class="@Cn("bg-[Canvas] text-[CanvasText]", Class)"
+<option data-slot="native-select-option" value="@Value" selected="@(Selected || (Value is not null && Value == Selection?.Value))" class="@Cn("bg-[Canvas] text-[CanvasText]", Class)"
         @attributes="AdditionalAttributes">@ChildContent</option>
 
 @code {
     [Parameter] public string? Value { get; set; }
     [Parameter] public bool Selected { get; set; }
+
+    [CascadingParameter] SelectionContext? Selection { get; set; }
 }

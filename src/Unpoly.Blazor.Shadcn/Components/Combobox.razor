@@ -20,7 +20,7 @@
    is made, so it posts nothing extra; with it off, the typed "a, b, c" arrives as one value. *@
 
 <div data-slot="combobox" data-target="@Target" data-multiple="@(Multiple ? "true" : null)"
-     data-creatable="@(Creatable ? "true" : null)"
+     data-creatable="@(Creatable ? "true" : null)" data-name="@Name"
      class="@Cn("relative", Class)" @attributes="AdditionalAttributes">@ChildContent</div>
 
 @code {
@@ -36,4 +36,8 @@
     /// duplicate is ignored, and Backspace in an empty box removes the last chip. Without
     /// Multiple it has no effect — a single value is chosen, not invented.</summary>
     [Parameter] public bool Creatable { get; set; }
+
+    /// <summary>The field name, for <see cref="Multiple"/> without chips when nothing is chosen
+    /// yet and so no hidden input carries it.</summary>
+    [Parameter] public string? Name { get; set; }
 }

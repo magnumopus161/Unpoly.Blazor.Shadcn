@@ -21,7 +21,7 @@
 
 <div data-slot="file-upload" data-accept="@Accept" data-max-bytes="@MaxBytes"
      data-action="@Action" data-preview-base="@PreviewBase"
-     data-submit-with-form="@(SubmitWithForm ? "true" : null)" class="@Classes"
+     data-submit-with-form="@(SubmitWithForm ? "true" : null)" data-required="@(Required ? "true" : null)" class="@Classes"
      @attributes="AdditionalAttributes">
 
     @* The value the form posts. Never typed, never shown — the picture is the interface. *@
@@ -54,7 +54,7 @@
 
         @* Only native multipart mode posts the file itself. *@
         <input type="file" data-slot="file-upload-input" name="@(SubmitWithForm ? Name : null)"
-               accept="@Accept" class="sr-only" required="@Required"
+               accept="@Accept" class="sr-only" required="@(Required && string.IsNullOrEmpty(Value))"
                aria-label="@Prompt" disabled="@Disabled" />
 
         @* On the picture rather than under it: a word underneath is a permanent offer to delete

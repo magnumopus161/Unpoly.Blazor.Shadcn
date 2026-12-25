@@ -4,18 +4,19 @@
    the group is single-select, checkbox when it is not — pass Multiple to say which. *@
 
 <label data-slot="toggle-group-item" data-variant="@Variant" data-size="@Size"
-       data-spacing="@Spacing" class="@Classes" @attributes="AdditionalAttributes">
+       data-spacing="@Spacing" class="@Classes" @attributes="WrapperAttributes">
     @if (CheckedChanged.HasDelegate)
     {
         <input type="@(Multiple ? "checkbox" : "radio")" class="sr-only peer" name="@Name"
                value="@Value" checked="@Checked" disabled="@Disabled"
-               aria-pressed="@(Checked ? "true" : "false")" @onchange="OnChange" />
+               role="@(Multiple ? "button" : null)" aria-pressed="@Pressed" @onchange="OnChange"
+               @attributes="InputAttributes" />
     }
     else
     {
         <input type="@(Multiple ? "checkbox" : "radio")" class="sr-only peer" name="@Name"
                value="@Value" checked="@Checked" disabled="@Disabled"
-               aria-pressed="@(Checked ? "true" : "false")" />
+               role="@(Multiple ? "button" : null)" aria-pressed="@Pressed" @attributes="InputAttributes" />
     }
     @ChildContent
 </label>
@@ -75,6 +76,9 @@
         "lg" => "h-10 min-w-10 px-2.5",
         _ => "h-control min-w-9 px-2",
     };
+
+    // A radio already announces whether it is chosen; aria-pressed is not allowed on it.
+    string? Pressed => !Multiple ? null : Checked ? "true" : "false";
 
     string Classes => Cn(Base, VariantClass, SizeClass, Class);
 }

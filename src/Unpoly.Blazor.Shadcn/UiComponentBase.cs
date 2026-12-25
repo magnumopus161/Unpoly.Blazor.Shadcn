@@ -31,6 +31,32 @@ public abstract class UiComponentBase : ComponentBase
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
+    // What only means something on the form control itself. A component that wraps its input in a
+    // label or a div splats everything else onto the wrapper, where these would do nothing.
+    static readonly HashSet<string> ControlAttributes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "id", "form", "required", "autofocus", "aria-label", "aria-labelledby", "aria-describedby",
+        "aria-invalid", "up-validate", "up-autosubmit", "up-keep",
+    };
+
+    /// <summary>The unmatched attributes that belong on a wrapped input.</summary>
+    protected IReadOnlyDictionary<string, object>? InputAttributes =>
+        AdditionalAttributes?.Where(a => ControlAttributes.Contains(a.Key)).ToDictionary();
+
+    /// <summary>The unmatched attributes left for the wrapper.</summary>
+    protected IReadOnlyDictionary<string, object>? WrapperAttributes =>
+        AdditionalAttributes?.Where(a => !ControlAttributes.Contains(a.Key)).ToDictionary();
+
+    /// <summary>The caller's <c>style</c> added to the component's own instead of replacing it.</summary>
+    protected string? Styles(string? own) =>
+        AdditionalAttributes?.TryGetValue("style", out var given) == true && given?.ToString() is { Length: > 0 } extra
+            ? string.IsNullOrEmpty(own) ? extra : $"{own.TrimEnd().TrimEnd(';')}; {extra}"
+            : own;
+
+    /// <summary>The unmatched attributes without <c>style</c>, for use with <see cref="Styles"/>.</summary>
+    protected IReadOnlyDictionary<string, object>? AttributesExceptStyle =>
+        AdditionalAttributes?.Where(a => !a.Key.Equals("style", StringComparison.OrdinalIgnoreCase)).ToDictionary();
+
     /// <summary>shadcn's <c>cn()</c>. See <see cref="ClassMerge"/>.</summary>
     protected static string Cn(params string?[] parts) => ClassMerge.Of(parts);
 }

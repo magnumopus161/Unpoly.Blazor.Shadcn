@@ -38,10 +38,8 @@ internal static partial class GeneratedCommands
                 builder.AppendLine("|---|---|---|---|");
                 foreach (Match parameter in parameters)
                 {
-                    var priorAttribute = text.LastIndexOf("[Parameter", Math.Max(0, parameter.Index - 1), StringComparison.Ordinal);
-                    var declaration = priorAttribute < 0 ? string.Empty : text[priorAttribute..(parameter.Index + parameter.Length)];
                     var value = parameter.Groups[3].Value.Trim();
-                    builder.AppendLine($"| `{parameter.Groups[2].Value}` | `{parameter.Groups[1].Value}` | {(value.Length == 0 ? "—" : $"`{value}`")} | {(declaration.Contains("EditorRequired", StringComparison.Ordinal) ? "**required**" : "")} |");
+                    builder.AppendLine($"| `{parameter.Groups[2].Value}` | `{parameter.Groups[1].Value}` | {(value.Length == 0 ? "—" : $"`{value}`")} | {(parameter.Value.Contains("EditorRequired", StringComparison.Ordinal) ? "**required**" : "")} |");
                 }
             }
             builder.AppendLine();

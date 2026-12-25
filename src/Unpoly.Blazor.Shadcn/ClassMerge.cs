@@ -75,6 +75,18 @@ public static class ClassMerge
             },
         });
 
+        // A later px-* has to remove the ps-*/pe-* a recipe set, or the logical one still wins in
+        // the stylesheet and Class="px-0" changes nothing. The same for margins and insets.
+        config.Extend(new ExtendedConfig
+        {
+            ConflictingClassGroups = new()
+            {
+                ["px"] = ["ps", "pe"],
+                ["mx"] = ["ms", "me"],
+                ["inset-x"] = ["start", "end"],
+            },
+        });
+
         configure?.Invoke(config);
         return new TwMerge(Options.Create(config));
     }

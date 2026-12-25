@@ -1,4 +1,5 @@
 @inherits UiComponentBase
+@inject NavigationManager IdNav
 
 @* GridPattern — a decorative lattice of lines, drawn as an SVG <pattern> and stretched to fill
    whatever it is dropped into. It is decoration ONLY: it carries no information, so it is
@@ -54,10 +55,9 @@
     /// <summary>Each instance needs its own <c>&lt;pattern&gt;</c> id: the ids share one document,
     /// and two grids given the same id resolve to the first definition, so the second one silently
     /// draws the first one's tile size and colour.</summary>
-    static int _nextId;
-    readonly string _patternId = "grid-pattern-" + System.Threading.Interlocked.Increment(ref _nextId);
+    string? _patternId;
 
-    string PatternId => _patternId;
+    string PatternId => _patternId ??= IdScope.Next(IdNav, "grid-pattern", CellSize, Stroke, StrokeWidth);
 
     // A non-positive tile is not a grid, and SVG treats a zero width as a hard parse error that
     // takes the rest of the pattern with it, so the floor is one device pixel.
