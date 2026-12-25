@@ -149,6 +149,74 @@ public class KeyboardAndFormTests(DemoFixture fixture) : DemoPage(fixture)
         AssertQuiet();
     }
 
+    const string RangeField = "<input data-slot='date-picker' data-range name='from' data-end-name='to' "
+        + "value='2026-03-10' data-end-value='2026-03-12'>";
+
+    const string Posted = "() => new URLSearchParams(new FormData(document.getElementById('probe'))).toString()";
+
+    ILocator Day(int day) => Page.Locator(
+        $".air-datepicker-cell.-day-[data-year='2026'][data-month='2'][data-date='{day}']:not(.-other-month-)");
+
+    async Task OpenEmptyRangeAsync()
+    {
+        await MountAsync(RangeField);
+        await EvalAsync<object>(
+            "() => document.getElementById('probe').addEventListener('change', () => window.changes = (window.changes || 0) + 1)");
+        await Page.Locator("#probe input[data-slot='date-picker']").ClickAsync();
+    }
+
+    [SkippableFact]
+    public async Task A_range_date_picker_posts_both_ends_under_their_names()
+    {
+        RequireDemo();
+        await MountAsync(RangeField);
+
+        Assert.Equal("from=2026-03-10&to=2026-03-12", await EvalAsync<string>(Posted));
+        AssertQuiet();
+    }
+
+    [SkippableFact]
+    public async Task The_first_day_of_a_new_range_tells_the_form_nothing()
+    {
+        RequireDemo();
+        await OpenEmptyRangeAsync();
+
+        await Day(20).ClickAsync();
+        // Air Datepicker reports a selection on a later tick, so there is nothing to wait for but time.
+        await Page.WaitForTimeoutAsync(300);
+
+        Assert.Equal(0, await EvalAsync<int>("() => window.changes || 0"));
+        AssertQuiet();
+    }
+
+    [SkippableFact]
+    public async Task The_second_day_of_a_range_posts_both_ends()
+    {
+        RequireDemo();
+        await OpenEmptyRangeAsync();
+
+        await Day(20).ClickAsync();
+        await Day(24).ClickAsync();
+        await Page.WaitForFunctionAsync("() => (window.changes || 0) > 0");
+
+        Assert.Equal("from=2026-03-20&to=2026-03-24", await EvalAsync<string>(Posted));
+        AssertQuiet();
+    }
+
+    [SkippableFact]
+    public async Task A_range_closed_after_one_day_is_that_single_day()
+    {
+        RequireDemo();
+        await OpenEmptyRangeAsync();
+
+        await Day(20).ClickAsync();
+        await Page.Locator("#probe input[data-slot='date-picker']").BlurAsync();
+
+        await Page.WaitForFunctionAsync("() => (window.changes || 0) > 0");
+        Assert.Equal("from=2026-03-20&to=2026-03-20", await EvalAsync<string>(Posted));
+        AssertQuiet();
+    }
+
     [SkippableFact]
     public async Task Resetting_the_form_puts_the_drawn_select_back()
     {

@@ -15,12 +15,14 @@
 @if (ValueChanged.HasDelegate)
 {
     <input type="text" data-slot="date-picker" name="@Name" value="@Value"
+           data-range="@Range" data-end-name="@(Range ? EndName : null)" data-end-value="@(Range ? EndValue : null)"
            autocomplete="off" class="@Classes" @onchange="OnChange"
            @attributes="AdditionalAttributes" />
 }
 else
 {
     <input type="text" data-slot="date-picker" name="@Name" value="@Value"
+           data-range="@Range" data-end-name="@(Range ? EndName : null)" data-end-value="@(Range ? EndValue : null)"
            autocomplete="off" class="@Classes" @attributes="AdditionalAttributes" />
 }
 
@@ -33,6 +35,16 @@ else
     /// <summary>Raises on change when <c>@bind-Value</c> is used. Its presence decides whether the
     /// component renders the bound value/onchange or lets the <c>@attributes</c> splat do it.</summary>
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>One field, one calendar, two ends: the first day posts as <see cref="Name"/> and the
+    /// last as <see cref="EndName"/>. The form hears about it once both are chosen.</summary>
+    [Parameter] public bool Range { get; set; }
+
+    /// <summary>The name the last day of a <see cref="Range"/> posts as.</summary>
+    [Parameter] public string? EndName { get; set; }
+
+    /// <summary>ISO yyyy-MM-dd of the last day of a <see cref="Range"/>.</summary>
+    [Parameter] public string? EndValue { get; set; }
 
     async Task OnChange(ChangeEventArgs e) =>
         await ValueChanged.InvokeAsync(e.Value?.ToString());

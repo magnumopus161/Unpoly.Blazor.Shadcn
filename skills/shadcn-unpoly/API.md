@@ -884,6 +884,9 @@ renders `<input>` · `data-slot="date-picker"`
 | `Name` | `string?` | — |  |
 | `Value` | `string?` | — |  |
 | `ValueChanged` | `EventCallback<string?>` | — |  |
+| `Range` | `bool` | — |  |
+| `EndName` | `string?` | — |  |
+| `EndValue` | `string?` | — |  |
 
 ## `<DescriptionItem>`
 renders `<div>` · `data-slot="description-item"`

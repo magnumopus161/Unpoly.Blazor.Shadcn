@@ -4327,16 +4327,51 @@
     }
     input.removeAttribute('up-validate')
     hidden.disabled = input.disabled
-    const disabledMo = new MutationObserver(() => { hidden.disabled = input.disabled })
+    const disabledMo = new MutationObserver(() => {
+      hidden.disabled = input.disabled
+      if (end) end.disabled = input.disabled
+    })
     disabledMo.observe(input, { attributes: true, attributeFilter: ['disabled'] })
 
-    const seeded = input.value ? new Date(`${input.value}T00:00:00`) : null
-    const valid = seeded && !Number.isNaN(seeded.getTime()) ? seeded : null
+    // A range is still one field and one calendar, with a second hidden twin for the last day.
+    const range = input.hasAttribute('data-range')
+    const parse = (iso) => {
+      const date = iso ? new Date(`${iso}T00:00:00`) : null
+      return date && !Number.isNaN(date.getTime()) ? date : null
+    }
+    let end = null
+    if (range) {
+      end = el('input', '', {
+        type: 'hidden',
+        name: input.getAttribute('data-end-name') || '',
+        value: input.getAttribute('data-end-value') || '',
+      })
+      if (hidden.hasAttribute('form')) end.setAttribute('form', hidden.getAttribute('form'))
+      end.disabled = input.disabled
+      hidden.after(end)
+    }
+    const valid = parse(input.value)
+    const seeds = [valid, parse(end?.value)].filter(Boolean)
+
+    // The twins are what post and what filter / up-autosubmit forms watch, and a programmatic
+    // value assignment fires nothing on its own.
+    const post = (first, last) => {
+      const from = first ? isoDate(first) : ''
+      const to = last ? isoDate(last) : ''
+      if (hidden.value === from && (!end || end.value === to)) return
+      hidden.value = from
+      if (end) end.value = to
+      hidden.dispatchEvent(new Event('change', { bubbles: true }))
+    }
 
     const dp = new window.AirDatepicker(input, {
       locale: { ...DEFAULT_DATE_LOCALE, ...(config().datePickerLocale || {}) },
       dateFormat: config().datePickerLocale?.dateFormat || DEFAULT_DATE_LOCALE.dateFormat,
-      selectedDates: valid ? [valid] : [],
+      selectedDates: range ? seeds : seeds.slice(0, 1),
+      range,
+      multipleDatesSeparator: ' – ',
+      // Clicking the first day again means "just that day", not "deselect it".
+      toggleSelected: !range,
       autoClose: true,
       isMobile: false,
       buttons: ['today', 'clear'],
@@ -4346,11 +4381,15 @@
       // z-index:2000 (see --adp-z-index in ui.behavior.css).
       container: document.body,
       onSelect: ({ date }) => {
-        const picked = Array.isArray(date) ? date[0] : date
-        hidden.value = picked ? isoDate(picked) : ''
-        // The hidden input is what filter / up-autosubmit forms watch, and a programmatic value
-        // assignment fires nothing on its own.
-        hidden.dispatchEvent(new Event('change', { bubbles: true }))
+        const picked = [date].flat().filter(Boolean)
+        // Half a range is not an answer yet: a form that submits on change would reload the
+        // page under the open calendar before the second day could be clicked.
+        if (range && picked.length === 1) return
+        post(picked[0], range ? picked[1] : null)
+      },
+      // Closed with only one day chosen: that day is both ends.
+      onHide: () => {
+        if (range && dp.selectedDates.length === 1) post(dp.selectedDates[0], dp.selectedDates[0])
       },
     })
 
@@ -4364,10 +4403,12 @@
     const onReset = (event) => {
       if (event.target !== hidden.form) return
       setTimeout(() => {
+        const initial = range ? seeds : seeds.slice(0, 1)
         hidden.value = valid ? isoDate(valid) : ''
-        if (valid) dp.selectDate(valid, { silent: true })
-        else dp.clear({ silent: true })
-        input.value = valid ? dp.formatDate(valid, dp.locale.dateFormat) : ''
+        if (end) end.value = input.getAttribute('data-end-value') || ''
+        dp.clear({ silent: true })
+        if (initial.length) dp.selectDate(range ? initial : initial[0], { silent: true })
+        input.value = initial.map((d) => dp.formatDate(d, dp.locale.dateFormat)).join(' – ')
       })
     }
     document.addEventListener('reset', onReset, true)
@@ -4388,6 +4429,7 @@
       dp.destroy()
       if (hidden.hasAttribute('up-validate')) input.setAttribute('up-validate', hidden.getAttribute('up-validate'))
       hidden.remove()
+      end?.remove()
       if (name !== null) input.setAttribute('name', name)
     }
   })
