@@ -30,7 +30,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-    --radius: 0.625rem;
+    --radius: 0.75rem;
 
     /* Page and card are both pure white, as in shadcn, so a card is separated by a line: the
        border that --surface-border draws below. This file once had a grey page and borderless
@@ -58,7 +58,7 @@
     --destructive-foreground: oklch(0.985 0 0);
     --border: oklch(0.922 0 0);
     --input: oklch(0.65 0 0);
-    --ring: oklch(0.62 0 0);
+    --ring: oklch(0.49 0.14 263);
 
     /* The colour of the line around a surface — a card, an alert, a menu panel, a dialog.
        shadcn's: var(--border). It was transparent while the page was grey, and stayed transparent
@@ -83,7 +83,7 @@
     --sidebar-accent: oklch(0.97 0 0);
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.62 0 0);
+    --sidebar-ring: oklch(0.49 0.14 263);
 
     /* Ours. shadcn hardcodes h-9 / text-sm; two heads at 36px and 46px cannot both. */
     --control-h: 2.25rem;
@@ -102,18 +102,11 @@
        These map Tailwind's own namespaces onto runtime custom properties, so a theme file can
        change them from :root without touching a single class string — which is why adding
        them costs nothing in parity. See themes/README.md for what does and does not transfer. */
-    /* Flat at rest, lifted when floating — which is what shadcn's current sheet does, and what
-       this port did not: a card, an input and an outline button all carried a shadow the live
-       docs have not had for a while. Nothing about them changes but these two values; the class
-       strings still say shadow-xs and shadow-sm, so parity with upstream's source is untouched
-       and a theme that wants the old look sets them back from :root.
-
-       Levels three and four stay, because shadcn keeps them: a popover, a dropdown and a dialog
-       are ABOVE the page rather than part of it, and a shadow is how that is said. */
-    --elevation-1: 0 0 #0000;
-    --elevation-2: 0 0 #0000;
-    --elevation-3: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --elevation-4: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    /* Controls, cards, menus and dialogs share a four-level depth scale. */
+    --elevation-1: 0 1px 2px rgb(15 23 42 / 0.05);
+    --elevation-2: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 12px -4px rgb(15 23 42 / 0.08);
+    --elevation-3: 0 2px 4px rgb(15 23 42 / 0.05), 0 10px 28px -6px rgb(15 23 42 / 0.15);
+    --elevation-4: 0 4px 8px rgb(15 23 42 / 0.06), 0 24px 56px -12px rgb(15 23 42 / 0.22);
 
     /* Controls round separately from containers. shadcn derives both from --radius; Material
        wants pill-shaped buttons beside 12px cards, which one number cannot say. */
@@ -123,8 +116,8 @@
     --scrollbar: oklch(0.83 0 0);
     --scrollbar-hover: oklch(0.7 0 0);
 
-    --ease-ui: cubic-bezier(0.4, 0, 0.2, 1);
-    --duration-ui: 150ms;
+    --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+    --duration-ui: 160ms;
 
     /* Lucide glyphs a pseudo-element has to draw, because a ::after cannot hold an <svg> and a
        CSS rule cannot hold a Tailwind class. Everything a component renders itself is an inline
@@ -154,8 +147,8 @@
     --destructive: oklch(0.704 0.191 22.216);
     --destructive-foreground: oklch(0.145 0 0);
     --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --input: oklch(1 0 0 / 32%);
+    --ring: oklch(0.78 0.11 263);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -163,10 +156,12 @@
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --sidebar-ring: oklch(0.78 0.11 263);
     --rating-color: #fbbf24;
     --scrollbar: oklch(0.38 0 0);
     --scrollbar-hover: oklch(0.5 0 0);
+    --elevation-1: 0 1px 2px rgb(0 0 0 / 0.18);
+    --elevation-2: 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 12px -4px rgb(0 0 0 / 0.24);
     --elevation-3: 0 4px 12px -1px rgb(0 0 0 / 0.45), 0 2px 6px -2px rgb(0 0 0 / 0.35);
     --elevation-4: 0 12px 24px -4px rgb(0 0 0 / 0.55), 0 6px 12px -4px rgb(0 0 0 / 0.4);
     --sh-clear-icon: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
@@ -420,5 +415,43 @@
     ::file-selector-button {
         border-color: var(--border);
         outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+
+    :where([data-slot="card-title"], [data-slot="dialog-title"], [data-slot="sheet-title"],
+           [data-slot="alert-dialog-title"], [data-slot="drawer-title"], [data-slot="empty-title"]) {
+        letter-spacing: -0.015em;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+    }
+
+    :where([data-slot$="-description"], [data-slot="field-error"]) {
+        overflow-wrap: anywhere;
+        text-wrap: pretty;
+    }
+
+    :where([data-slot="table"], [data-slot="pagination"], [data-slot="quantity-input"],
+           [data-slot="calendar"], [data-slot="stat-card"]) {
+        font-variant-numeric: tabular-nums;
+    }
+
+    :where([data-slot="table-header"]) {
+        background-color: color-mix(in oklab, var(--muted) 55%, transparent);
+    }
+
+    :where([data-slot="button"], [data-slot="badge"], [data-slot="tabs-trigger"],
+           [data-slot="select-trigger"], [data-slot="input"], [data-slot="textarea"]) {
+        transition-timing-function: var(--ease-ui);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :where([data-slot]) { --duration-ui: 0ms; }
+    }
+}
+
+/* High contrast mode suppresses the box shadows used for keyboard focus. */
+@media (forced-colors: active) {
+    [data-slot]:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
     }
 }

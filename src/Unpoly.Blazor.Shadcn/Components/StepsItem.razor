@@ -104,7 +104,7 @@ else
         IsActive ? "border-primary bg-primary text-primary-foreground shadow-sm" : null,
         IsActive && Parent?.Animated == true ? "animate-pulse" : null,
         IsCompleted ? "border-primary bg-primary text-primary-foreground" : null,
-        Status == StepsItemStatus.Error && IsActive ? "border-destructive bg-destructive text-white dark:bg-destructive/60 dark:text-white" : null,
+        Status == StepsItemStatus.Error && IsActive ? "border-destructive bg-destructive text-destructive-foreground" : null,
         !IsActive && !IsCompleted ? "border-border bg-background text-muted-foreground" : null
     );
 

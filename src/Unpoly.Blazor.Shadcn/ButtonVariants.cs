@@ -26,7 +26,7 @@ public static class ButtonVariants
     /// <summary>default | destructive | outline | secondary | ghost | link.</summary>
     public static string ForVariant(string variant) => variant switch
     {
-        "destructive" => "bg-destructive text-white hover:brightness-90 focus-visible:ring-destructive/20 dark:bg-destructive/65 dark:text-white dark:hover:bg-destructive/50 dark:focus-visible:ring-destructive/40",
+        "destructive" => "bg-destructive text-destructive-foreground hover:brightness-90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         "ghost" => "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 dark:hover:text-accent-foreground",
         "link" => "text-primary underline-offset-4 hover:text-primary/80 hover:underline",
         "outline" => "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 dark:hover:text-accent-foreground",

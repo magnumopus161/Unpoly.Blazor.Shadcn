@@ -26,7 +26,9 @@ function staticMixCompat() {
         decl.before({ prop, value: pinned.get(key) });
       });
       for (const key of pinned.keys()) {
-        if (found.get(key) !== 1) throw root.error(`Static mix baseline changed (${found.get(key) || 0} occurrences): ${key}`);
+        // QuantityInput/Stepper and Tom Select both draw the same focus ring.
+        const expected = key.startsWith('0 0 0 3px') ? 2 : 1;
+        if (found.get(key) !== expected) throw root.error(`Static mix baseline changed (${found.get(key) || 0} occurrences): ${key}`);
       }
     },
   };

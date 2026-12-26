@@ -6,7 +6,7 @@ function comboboxChipInputCompat(){
  return {postcssPlugin:'shadcn-combobox-chip-input-compat',OnceExit(root){
    let min=0,flex=0;
    root.walkRules(rule=>{
-     if(rule.selector==='.min-w-16'&&rule.nodes.some(n=>n.prop==='min-width'&&n.value==='4rem')) min++;
+     if(rule.selector===String.raw`.min-w-\[8\.5rem\]`&&rule.nodes.some(n=>n.prop==='min-width'&&n.value==='8.5rem')) min++;
      if(rule.selector==='.flex-1'&&rule.nodes.some(n=>n.prop==='flex'&&n.value==='1 1 0%')) flex++;
    });
    if(min!==1||flex!==1)throw Error('Unexpected chip input utility rules');
