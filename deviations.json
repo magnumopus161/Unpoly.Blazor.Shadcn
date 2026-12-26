@@ -1,5 +1,6 @@
 {
   "$comment": [
+    "GrowthBusiness and SubscriptionDetails use theme colors for standard plans so billing text stays readable in dark mode.",
     "Every place this port's classes differ from shadcn/ui, and why.",
     "",
     "Read by BOTH the sync-classes .NET command (which writes the components) and the parity tests",
