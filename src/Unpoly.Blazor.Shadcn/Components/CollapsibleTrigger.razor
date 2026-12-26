@@ -3,5 +3,5 @@
 @* <summary> is already a button to the accessibility tree, already focusable, and already
    toggles on Enter and Space. The disclosure marker is removed in ui.behavior.css. *@
 
-<summary data-slot="collapsible-trigger" class="@Cn("", Class)"
+<summary data-slot="collapsible-trigger" class="@Cn("cursor-pointer rounded-md outline-none transition-colors hover:bg-accent/50 hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50", Class)"
          @attributes="AdditionalAttributes">@ChildContent</summary>

@@ -12,7 +12,9 @@
     [Parameter] public string Label { get => field ?? UiText.Clear; set; }
 
     const string Base =
-        "opacity-60 hover:opacity-100";
+        "ms-auto shrink-0 cursor-pointer rounded-sm p-0.5 text-muted-foreground opacity-70 " +
+        "transition-colors hover:bg-accent hover:text-accent-foreground hover:opacity-100 " +
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 
     string Classes => Cn(Base, Class);
 }

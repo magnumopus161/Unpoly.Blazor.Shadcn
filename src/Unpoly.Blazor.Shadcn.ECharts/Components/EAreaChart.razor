@@ -35,8 +35,8 @@ else
     object BuildOptions()
     {
         EChartsSeries[] series = Series is { Count: > 0 }
-            ? Series.Select(s => new EChartsSeries { Type = "line", Name = s.Name, Data = s.Values, Smooth = Smooth, Stack = Stacked ? "total" : null, AreaStyle = GradientFill ? new { color = new { type = "linear", x=0, y=0, x2=0, y2=1, colorStops = new[] { new { offset=0, color = "rgba(59,130,246,0.5)" }, new { offset=1, color = "rgba(59,130,246,0)" } } } } : new { }, ShowSymbol=false }).ToArray()
-            : [ new EChartsSeries { Type = "line", Name = SeriesName, Data = Values, Smooth = Smooth, Stack = Stacked ? "total" : null, AreaStyle = GradientFill ? new { color = new { type = "linear", x=0, y=0, x2=0, y2=1, colorStops = new[] { new { offset=0, color = "rgba(59,130,246,0.5)" }, new { offset=1, color = "rgba(59,130,246,0)" } } } } : new { }, ShowSymbol=false }];
+            ? Series.Select((s, i) => new EChartsSeries { Type = "line", Name = s.Name, Data = s.Values, Smooth = Smooth, Stack = Stacked ? "total" : null, AreaStyle = GradientFill ? AreaGradient(i) : new { }, ShowSymbol = false }).ToArray()
+            : [ new EChartsSeries { Type = "line", Name = SeriesName, Data = Values, Smooth = Smooth, Stack = Stacked ? "total" : null, AreaStyle = GradientFill ? AreaGradient(0) : new { }, ShowSymbol = false }];
         return new EChartsOption
         {
             Color = Palette.Length>0?Palette:null, Tooltip = ShowTooltip?new EChartsTooltip{Trigger="axis"}:null,
@@ -44,6 +44,28 @@ else
             Grid = new EChartsGrid{Left="3%",Right="4%",Bottom=ShowLegend&&series.Length>1?"12%":"3%",ContainLabel=true},
             XAxis = new EChartsAxis{Type="category",Data=Categories,BoundaryGap=false}, YAxis = new{type="value"}, Series=series,
             DataZoom = DataZoom?new[]{new{type="slider"}}:null, Toolbox=Toolbox?new{feature=new{saveAsImage=new{},dataZoom=new{}}}:null, ExtensionData=OptionOverride
+        };
+    }
+
+    object AreaGradient(int index)
+    {
+        var baseColor = Palette.Length > 0 ? Palette[index % Palette.Length] : $"var(--chart-{(index % 5) + 1})";
+        return new
+        {
+            opacity = 0.35,
+            color = new
+            {
+                type = "linear",
+                x = 0,
+                y = 0,
+                x2 = 0,
+                y2 = 1,
+                colorStops = new[]
+                {
+                    new { offset = 0, color = baseColor },
+                    new { offset = 1, color = "rgba(0,0,0,0)" }
+                }
+            }
         };
     }
 }

@@ -24,6 +24,6 @@ else { <EChart Options="@BuildOptions()" Height="@Height" Width="@Width" Theme="
     object BuildOptions()
     {
         var data = Data.Select(d=>new{value=d.Value,name=d.Name}).ToArray();
-        return new EChartsOption{Color=Palette.Length>0?Palette:null, Tooltip=ShowTooltip?new EChartsTooltip{Trigger="item"}:null, Legend=ShowLegend?new EChartsLegend{Bottom="0",Left="center"}:null, Series=[new EChartsSeries{Type="pie",Data=data,Radius=Radius,Label=new{show=ShowLabels},Emphasis=new{itemStyle=new{shadowBlur=10,shadowColor="rgba(0,0,0,0.2)"}}}], Toolbox=Toolbox?new{feature=new{saveAsImage=new{}}}:null, ExtensionData=OptionOverride};
+        return new EChartsOption{Color=Palette.Length>0?Palette:null, Tooltip=ShowTooltip?new EChartsTooltip{Trigger="item"}:null, Legend=ShowLegend?new EChartsLegend{Bottom="0",Left="center"}:null, Series=[new EChartsSeries{Type="pie",Data=data,Radius=Radius,Label=new{show=ShowLabels,color="var(--foreground)",textBorderWidth=0,textBorderColor="transparent"},Emphasis=new{itemStyle=new{shadowBlur=10,shadowColor="rgba(0,0,0,0.2)"}}}], Toolbox=Toolbox?new{feature=new{saveAsImage=new{}}}:null, ExtensionData=OptionOverride};
     }
 }

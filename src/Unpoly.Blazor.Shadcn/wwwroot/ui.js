@@ -374,7 +374,7 @@
   }
 
   const SELECT_TRIGGER =
-    'border-input flex h-control w-full items-center justify-between gap-2 rounded-md border ' +
+    'border-input flex h-control w-full cursor-pointer items-center justify-between gap-2 rounded-md border ' +
     'bg-transparent px-3 py-2 text-control whitespace-nowrap shadow-xs ' +
     'transition-[color,box-shadow] outline-none focus-visible:border-ring ' +
     'focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed ' +
@@ -389,7 +389,7 @@
     'overflow-y-auto rounded-md border p-1 shadow-md'
 
   const SELECT_ITEM =
-    'relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm ' +
+    'relative flex w-full cursor-pointer items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm ' +
     'outline-hidden select-none hover:bg-accent hover:text-accent-foreground ' +
     'data-[active]:bg-accent data-[active]:text-accent-foreground ' +
     'data-[disabled]:pointer-events-none data-[disabled]:opacity-50 ' +
@@ -413,16 +413,16 @@
   const CHECK = svg('<path d="M20 6 9 17l-5-5"/>')
 
   const BUTTON_BASE =
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-control ' +
+    'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-control ' +
     'font-medium transition-all disabled:pointer-events-none disabled:opacity-50 shrink-0 ' +
     'outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ' +
     'h-control px-4 py-2'
 
   const BUTTON = {
     default: cn(BUTTON_BASE, 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90'),
-    destructive: cn(BUTTON_BASE, 'bg-destructive text-white shadow-xs hover:bg-destructive/90'),
-    outline: cn(BUTTON_BASE, 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground'),
-    ghost: cn(BUTTON_BASE, 'hover:bg-accent hover:text-accent-foreground'),
+    destructive: cn(BUTTON_BASE, 'bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:text-white dark:hover:bg-destructive/50 dark:focus-visible:ring-destructive/40'),
+    outline: cn(BUTTON_BASE, 'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 dark:hover:text-accent-foreground'),
+    ghost: cn(BUTTON_BASE, 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 dark:hover:text-accent-foreground'),
   }
 
   // =============================================================================================
@@ -462,6 +462,22 @@
     if (!node) return
     node.dataset.slot = 'sonner-toast'
     node.dataset.type = type
+    // Clear sticky/fixed top headers so top-right toasts never cover navigation or actions.
+    const topHeader = [...document.querySelectorAll('header, [data-slot="topbar"], nav')].find((h) => {
+      const st = getComputedStyle(h)
+      if (st.position !== 'sticky' && st.position !== 'fixed') return false
+      const r = h.getBoundingClientRect()
+      return r.top <= 16 && r.height > 24 && r.height <= 120 && r.bottom > 0
+    })
+    if (topHeader) {
+      node.style.setProperty('--sonner-top-offset', `${Math.round(topHeader.getBoundingClientRect().bottom)}px`)
+    }
+    // A modal <dialog> lives in the top layer, above ANY z-index, so a toast raised from a
+    // dialog's own form (save, delete, validation) drew underneath the dialog that caused it.
+    // Promote the toast into the top layer too; later top-layer entries stack above earlier ones.
+    if (typeof node.showPopover === 'function') {
+      try { node.setAttribute('popover', 'manual'); node.showPopover() } catch { /* stays in the normal layer */ }
+    }
     if (duration > 0) {
       node.addEventListener('focusin', () => window.clearTimeout(node.timeOutValue))
       node.addEventListener('focusout', (event) => {
@@ -4379,6 +4395,51 @@
     // A saved range may have one end only; closing the calendar untouched must leave it that way.
     let halfPicked = false
 
+    const reposition = ($datepicker, $target) => {
+      if (!$datepicker || !$target) return
+      $datepicker.style.position = 'fixed'
+      $datepicker.style.right = 'auto'
+      $datepicker.style.bottom = 'auto'
+      const rect = $target.getBoundingClientRect()
+      const calW = $datepicker.offsetWidth || 280
+      const calH = $datepicker.offsetHeight || 300
+      const gap = 6
+      const edge = 8
+      // Respect sticky/fixed bottom bars so the calendar never sits behind or under them.
+      let bottomLimit = window.innerHeight - edge
+      const probeX = Math.max(edge, Math.min(rect.left + 12, window.innerWidth - edge))
+      for (const node of document.elementsFromPoint(probeX, window.innerHeight - 2)) {
+        if (node === $datepicker || $datepicker.contains(node)) continue
+        const style = getComputedStyle(node)
+        if (style.position !== 'fixed' && style.position !== 'sticky') continue
+        const barRect = node.getBoundingClientRect()
+        if (barRect.height > 0 && barRect.height < window.innerHeight * 0.35
+            && barRect.bottom >= window.innerHeight - 48
+            && barRect.top > rect.bottom) {
+          bottomLimit = Math.min(bottomLimit, barRect.top - edge)
+        }
+      }
+      const spaceBelow = bottomLimit - rect.bottom - gap
+      const spaceAbove = rect.top - edge - gap
+      const flipUp = spaceBelow < calH && spaceAbove > spaceBelow
+      let top = flipUp ? rect.top - gap - calH : rect.bottom + gap
+      top = flipUp
+        ? Math.max(edge, Math.min(top, window.innerHeight - edge - calH))
+        : Math.max(edge, Math.min(top, bottomLimit - calH))
+      let left = rect.left
+      if (left + calW > window.innerWidth - edge) left = rect.right - calW
+      left = Math.max(edge, Math.min(left, window.innerWidth - calW - edge))
+      $datepicker.style.top = `${Math.round(top)}px`
+      $datepicker.style.left = `${Math.round(left)}px`
+    }
+
+    const onViewportChange = () => {
+      if (!dp.visible) return
+      const rect = input.getBoundingClientRect()
+      if (rect.bottom < 0 || rect.top > window.innerHeight) { dp.hide(); return }
+      reposition(dp.$datepicker, input)
+    }
+
     const dp = new window.AirDatepicker(input, {
       locale: { ...DEFAULT_DATE_LOCALE, ...(config().datePickerLocale || {}) },
       dateFormat: config().datePickerLocale?.dateFormat || DEFAULT_DATE_LOCALE.dateFormat,
@@ -4389,12 +4450,24 @@
       toggleSelected: !range,
       autoClose: true,
       isMobile: false,
+      offset: 6,
       buttons: ['today', 'clear'],
       // Rendered on <body>, not beside the field. Inside an Unpoly overlay the field lives in
       // up-modal-content, which scrolls — and a popup inside a scrollport is clipped by it, so the
       // calendar came up buried under the modal. A global container also puts it above up-modal's
       // z-index:2000 (see --adp-z-index in ui.behavior.css).
       container: document.body,
+      position: ({ $datepicker, $target }) => {
+        reposition($datepicker, $target)
+        requestAnimationFrame(() => reposition($datepicker, $target))
+      },
+      onChangeView: () => {
+        requestAnimationFrame(() => { if (dp.visible) reposition(dp.$datepicker, input) })
+      },
+      onShow: () => {
+        window.addEventListener('resize', onViewportChange, { passive: true })
+        window.addEventListener('scroll', onViewportChange, { capture: true, passive: true })
+      },
       onSelect: ({ date }) => {
         const picked = [date].flat().filter(Boolean)
         // Half a range is not an answer yet: a form that submits on change would reload the
@@ -4405,6 +4478,8 @@
       },
       // Closed with only one day chosen: that day is both ends.
       onHide: () => {
+        window.removeEventListener('resize', onViewportChange)
+        window.removeEventListener('scroll', onViewportChange, { capture: true })
         if (halfPicked && dp.selectedDates.length === 1) post(dp.selectedDates[0], dp.selectedDates[0])
         halfPicked = false
       },
@@ -4437,6 +4512,8 @@
     scroller?.addEventListener('scroll', follow, { passive: true })
 
     return () => {
+      window.removeEventListener('resize', onViewportChange)
+      window.removeEventListener('scroll', onViewportChange, { capture: true })
       scroller?.removeEventListener('scroll', follow)
       document.removeEventListener('reset', onReset, true)
       disabledMo.disconnect()

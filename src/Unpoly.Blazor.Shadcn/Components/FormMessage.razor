@@ -5,12 +5,15 @@
 
 @if (Message is not null || ChildContent is not null)
 {
-    <p data-slot="form-message" role="alert" class="@Classes" @attributes="AdditionalAttributes">
+    <p id="@Id" data-slot="form-message" role="alert" class="@Classes" @attributes="AdditionalAttributes">
         @(ChildContent is null ? Message : null)@ChildContent
     </p>
 }
 
 @code {
+    /// <summary>Optional id so the associated control can wire <c>aria-describedby</c>.</summary>
+    [Parameter] public string? Id { get; set; }
+
     /// <summary>The text form. Use ChildContent when the message needs markup.</summary>
     [Parameter] public string? Message { get; set; }
 

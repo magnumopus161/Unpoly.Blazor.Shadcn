@@ -14,7 +14,7 @@ public static class NavigationMenuTriggerStyle
 {
     /// <summary>The recipe, plus any extra classes the caller wants after it.</summary>
     public const string Value =
-        "group inline-flex h-control w-max items-center justify-center rounded-md " +
+        "group inline-flex h-control w-max cursor-pointer items-center justify-center rounded-md " +
         "bg-background px-4 py-2 text-control font-medium transition-[color,box-shadow] " +
         "outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent " +
         "focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 " +

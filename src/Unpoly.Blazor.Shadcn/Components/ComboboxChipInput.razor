@@ -14,7 +14,7 @@
     [Parameter] public string AriaLabel { get => field ?? UiText.Search; set; }
 
     const string Base =
-        "min-w-16 flex-1 outline-none";
+        "min-w-[8.5rem] max-w-full flex-1 bg-transparent text-control text-foreground outline-none placeholder:text-muted-foreground";
 
     string Classes => Cn(Base, Class);
 }

@@ -20,10 +20,10 @@
     [Parameter] public string? Label { get; set; }
 
     const string Base =
-        "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-sm " +
-        "bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground " +
+        "flex min-h-[calc(--spacing(5.5))] w-fit max-w-full min-w-0 items-center justify-center gap-1 rounded-sm " +
+        "bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground " +
         "has-disabled:pointer-events-none has-disabled:cursor-not-allowed " +
-        "has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0";
+        "has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0.5";
 
     string Classes => Cn(Base, Class);
 }

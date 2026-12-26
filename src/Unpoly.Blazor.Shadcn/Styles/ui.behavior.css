@@ -107,6 +107,8 @@
         max-block-size: calc(100dvh - 4rem);
         grid-template-rows: auto minmax(0, 1fr) auto;
         overflow: hidden;
+        white-space: normal;
+        text-align: start;
     }
     /* The corner button and the title share the top row, and in Arabic they share the same
        SIDE of it — the X is at the reading end, and so is the end of a long title, so the two
@@ -301,6 +303,7 @@
     [data-slot="collapsible-trigger"]::-webkit-details-marker { display: none; }
     [data-slot="accordion-trigger"]::marker,
     [data-slot="collapsible-trigger"]::marker { content: ""; }
+    [data-slot="accordion-trigger"] { cursor: pointer; }
     [data-slot="collapsible-trigger"] { cursor: pointer; list-style: none; }
 
     /* ScrollArea: the platform's own thin scrollbar, in the theme's colours. Radix draws its own
@@ -596,10 +599,11 @@ side. That plugin is not installed here (it is listed by the check-compiled .NET
     [data-slot="snippet-header"] [data-slot="tabs-list"] { max-width: calc(100% - 2.5rem); min-width: 0; overflow-x: auto; scrollbar-width: none; }
     [data-slot="snippet-header"] [data-slot="tabs-list"]::-webkit-scrollbar { display: none; }
     [data-slot="snippet"] [data-slot="tabs-trigger"] { flex: none; font-size: 0.75rem; gap: 0.375rem; }
-    [data-slot="snippet-copy"] { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 0.375rem; cursor: pointer; }
+    [data-slot="snippet-copy"] { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 0.375rem; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms, color 150ms; }
     [data-slot="snippet-copy"] svg { width: 0.875rem; height: 0.875rem; }
     [data-slot="snippet-copy"][hidden] { display: none; }
-    [data-slot="snippet-copy"]:hover { background: var(--accent); }
+    [data-slot="snippet-copy"]:hover { background: var(--accent); color: var(--accent-foreground); }
+    [data-slot="snippet-copy"]:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
     [data-slot="snippet-copy"][data-copied] svg { display: none; }
     [data-slot="snippet-copy"][data-copied]::before { content: "✓"; }
     [data-slot="snippet"] [data-slot="tabs-content"] { min-width: 0; padding: 1rem; background: var(--background); font-size: 0.875rem; }
@@ -608,7 +612,9 @@ side. That plugin is not installed here (it is listed by the check-compiled .NET
     [data-slot="code-block"]:has([data-slot="code-block-files"]) [data-slot="code-block-header"] { padding: 0.25rem; gap: 0.25rem; background: var(--secondary); }
     [data-slot="code-block-files"] { display: flex; flex: 1; min-width: 0; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
     [data-slot="code-block-files"]::-webkit-scrollbar { display: none; }
-    [data-slot="code-block-file"] { flex: none; padding: 0.375rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; line-height: 1.25rem; color: var(--muted-foreground); cursor: pointer; }
+    [data-slot="code-block-file"] { flex: none; padding: 0.375rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; line-height: 1.25rem; color: var(--muted-foreground); cursor: pointer; transition: background-color 150ms, color 150ms; }
+    [data-slot="code-block-file"]:hover { background: color-mix(in oklch, var(--accent) 60%, transparent); color: var(--foreground); }
+    [data-slot="code-block-file"]:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
     [data-slot="code-block-file"][aria-selected="true"] { background: var(--background); color: var(--foreground); }
     [data-slot="code-block"]:has([data-slot="code-block-files"]) [data-slot="code-block-copy"] { flex: none; width: 2rem; height: 2rem; padding: 0; }
     [data-slot="code-block"]:has([data-slot="code-block-files"]) [data-slot="code-block-copy"] svg { width: 0.875rem; height: 0.875rem; }
@@ -731,7 +737,7 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
         margin-top: -0.3125rem;                 /* centres the thumb on the track */
         border-radius: 9999px;
         border: 1px solid var(--primary);
-        background: #fff;
+        background: var(--primary-foreground);
         box-shadow: var(--elevation-1, 0 1px 2px 0 rgb(0 0 0 / 0.05));
         transition: box-shadow var(--duration-ui, 150ms) var(--ease-ui, ease);
     }
@@ -740,7 +746,7 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
         width: 1rem; height: 1rem;
         border-radius: 9999px;
         border: 1px solid var(--primary);
-        background: #fff;
+        background: var(--primary-foreground);
         box-shadow: var(--elevation-1, 0 1px 2px 0 rgb(0 0 0 / 0.05));
     }
     input[type="range"][data-slot="slider"]:hover::-webkit-slider-thumb,
@@ -1021,19 +1027,198 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     --adp-color-secondary: var(--muted-foreground);
     --adp-border-color: var(--border);
     --adp-border-color-inner: var(--border);
+    --adp-border-color-inline: var(--border);
     --adp-cell-background-color-selected: var(--primary);
     --adp-cell-background-color-selected-hover: var(--primary);
     --adp-cell-background-color-hover: var(--accent);
+    --adp-cell-border-color-in-range: color-mix(in oklch, var(--primary) 35%, transparent);
     --adp-day-name-color: var(--muted-foreground);
+    --adp-day-name-color-hover: var(--foreground);
+    --adp-nav-arrow-color: var(--muted-foreground);
     --adp-nav-color-secondary: var(--muted-foreground);
     --adp-accent-color: var(--primary);
     --adp-font-family: inherit;
-    /* Above up-modal (z-index 2000): the calendar renders on <body> to escape the overlay's
-       scrollport, so it has to clear the overlay it belongs to. */
+    /* Above up-modal (z-index 2000) and sticky action bars: the calendar renders on <body>
+       to escape scrollports, so it has to clear the overlay it belongs to. */
     --adp-z-index: 2100;
+    /* The rest of the palette, from tokens: air-datepicker's defaults are light-only hexes, so
+       in dark mode the pointer, other-month days, range and time track stayed light. */
+    --adp-background-color-hover: var(--accent);
+    --adp-background-color-active: var(--accent);
+    --adp-border-radius: var(--radius);
+    --adp-cell-border-radius: calc(var(--radius) - 2px);
+    --adp-btn-border-radius: calc(var(--radius) - 2px);
+    --adp-btn-color: var(--foreground);
+    --adp-btn-color-hover: var(--accent-foreground);
+    --adp-btn-background-color-hover: var(--accent);
+    --adp-btn-background-color-active: var(--accent);
+    --adp-color-current-date: var(--primary);
+    --adp-color-other-month: color-mix(in oklch, var(--muted-foreground) 65%, transparent);
+    --adp-color-other-month-hover: var(--accent-foreground);
+    --adp-color-disabled: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+    --adp-color-disabled-in-range: var(--muted-foreground);
+    --adp-cell-background-color-in-range: color-mix(in oklch, var(--primary) 18%, transparent);
+    --adp-cell-background-color-in-range-hover: color-mix(in oklch, var(--primary) 28%, transparent);
+    --adp-background-color-in-range: color-mix(in oklch, var(--primary) 18%, transparent);
+    --adp-background-color-in-range-focused: color-mix(in oklch, var(--primary) 28%, transparent);
+    --adp-background-color-selected-other-month: color-mix(in oklch, var(--primary) 65%, transparent);
+    --adp-background-color-selected-other-month-focused: color-mix(in oklch, var(--primary) 80%, transparent);
+    --adp-time-track-color: var(--border);
+    --adp-time-track-color-hover: var(--muted-foreground);
+    --adp-time-day-period-color: var(--muted-foreground);
+    --adp-width: 17.5rem;
+    --adp-mobile-width: min(20rem, calc(100vw - 1rem));
+}
+/* Popup surface: the popover's own radius and shadow, and no pointer. The pointer is a rotated
+   square (the stray diamond) painted with a literal #fff, which is wrong on every dark theme and
+   redundant next to shadcn's arrowless popovers. */
+.air-datepicker.air-datepicker {
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--elevation-3, 0 4px 12px rgb(0 0 0 / 0.15));
+    max-width: calc(100vw - 1rem);
+}
+.air-datepicker .air-datepicker--pointer,
+.air-datepicker .air-datepicker--pointer::after,
+.air-datepicker--pointer,
+.air-datepicker--pointer::after {
+    display: none !important;
+    content: none !important;
+    visibility: hidden !important;
+}
+.air-datepicker .air-datepicker-nav {
+    border-bottom-color: var(--border);
+}
+.air-datepicker .air-datepicker--buttons,
+.air-datepicker .air-datepicker--time {
+    border-top-color: var(--border);
+}
+.air-datepicker .air-datepicker-body--day-name {
+    color: var(--muted-foreground);
+    font-weight: 500;
+}
+.air-datepicker-time--row input[type="range"]::-webkit-slider-thumb { background: var(--background); }
+.air-datepicker-time--row input[type="range"]::-moz-range-thumb { background: var(--background); }
+/* Selected cells: higher specificity than air-datepicker.css so hardcoded #fff never wins in dark mode. */
+.air-datepicker .air-datepicker-cell {
+    color: var(--popover-foreground);
+    transition: background-color 120ms ease, color 120ms ease;
+}
+.air-datepicker .air-datepicker-cell.-current-:not(.-selected-) {
+    color: var(--adp-color-current-date);
+    font-weight: 600;
+}
+.air-datepicker .air-datepicker-cell.-day-.-other-month-:not(.-selected-):not(.-disabled-),
+.air-datepicker .air-datepicker-cell.-year-.-other-decade-:not(.-selected-):not(.-disabled-) {
+    color: var(--adp-color-other-month);
+}
+.air-datepicker .air-datepicker-cell.-disabled-,
+.air-datepicker .air-datepicker-cell.-disabled-:hover,
+.air-datepicker .air-datepicker-cell.-disabled-.-focus- {
+    background: transparent;
+    color: var(--adp-color-disabled);
+    cursor: default;
+}
+.air-datepicker .air-datepicker-cell.-focus-:not(.-selected-):not(.-disabled-),
+.air-datepicker .air-datepicker-cell:hover:not(.-selected-):not(.-disabled-),
+.air-datepicker .air-datepicker-cell.-day-.-other-month-:hover:not(.-selected-):not(.-disabled-),
+.air-datepicker .air-datepicker-cell.-day-.-other-month-.-focus-:not(.-selected-):not(.-disabled-),
+.air-datepicker .air-datepicker-cell.-year-.-other-decade-:hover:not(.-selected-):not(.-disabled-),
+.air-datepicker .air-datepicker-cell.-year-.-other-decade-.-focus-:not(.-selected-):not(.-disabled-) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+}
+.air-datepicker .air-datepicker-cell.-in-range-:not(.-selected-):not(.-disabled-) {
+    background: var(--adp-cell-background-color-in-range);
+    color: var(--popover-foreground);
+}
+.air-datepicker .air-datepicker-cell.-in-range-:hover:not(.-selected-):not(.-disabled-),
+.air-datepicker .air-datepicker-cell.-in-range-.-focus-:not(.-selected-):not(.-disabled-) {
+    background: var(--adp-cell-background-color-in-range-hover);
+    color: var(--accent-foreground);
+}
+.air-datepicker .air-datepicker-cell.-selected-,
+.air-datepicker .air-datepicker-cell.-selected-.-current-,
+.air-datepicker .air-datepicker-cell.-selected-.-day-.-other-month-,
+.air-datepicker .air-datepicker-cell.-selected-.-year-.-other-decade-,
+.air-datepicker .air-datepicker-cell.-selected-:hover,
+.air-datepicker .air-datepicker-cell.-selected-.-focus-,
+.air-datepicker .air-datepicker-cell.-selected-.-focus-.-day-.-other-month-,
+.air-datepicker .air-datepicker-cell.-selected-.-focus-.-year-.-other-decade- {
+    color: var(--primary-foreground);
+    background: var(--adp-cell-background-color-selected);
+}
+.air-datepicker .air-datepicker-cell.-selected-.-day-.-other-month-,
+.air-datepicker .air-datepicker-cell.-selected-.-year-.-other-decade- {
+    background: var(--adp-background-color-selected-other-month);
+}
+.air-datepicker .air-datepicker-cell.-selected-.-focus-.-day-.-other-month-,
+.air-datepicker .air-datepicker-cell.-selected-.-focus-.-year-.-other-decade- {
+    background: var(--adp-background-color-selected-other-month-focused);
+}
+.air-datepicker .air-datepicker-cell.-selected-:hover,
+.air-datepicker .air-datepicker-cell.-selected-.-focus- {
+    background: var(--adp-cell-background-color-selected-hover);
 }
 /* The header title is the year control: months -> years -> decades. Make it read as a button. */
-.air-datepicker-nav--title { font-weight: 500; }
+.air-datepicker .air-datepicker-nav--title,
+.air-datepicker .air-datepicker-nav--action {
+    color: var(--popover-foreground);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+.air-datepicker .air-datepicker-nav--title i {
+    color: var(--muted-foreground);
+    transition: color 120ms ease;
+}
+.air-datepicker .air-datepicker-nav--action:hover,
+.air-datepicker .air-datepicker-nav--action:focus-visible,
+.air-datepicker .air-datepicker-nav--action:active,
+.air-datepicker .air-datepicker-nav--title:hover,
+.air-datepicker .air-datepicker-nav--title:focus-visible,
+.air-datepicker .air-datepicker-nav--title:active {
+    background: var(--accent);
+    color: var(--accent-foreground);
+}
+.air-datepicker .air-datepicker-nav--title:hover i,
+.air-datepicker .air-datepicker-nav--title:focus-visible i,
+.air-datepicker .air-datepicker-nav--title:active i {
+    color: inherit;
+}
+.air-datepicker .air-datepicker-nav--action:hover path,
+.air-datepicker .air-datepicker-nav--action:focus-visible path,
+.air-datepicker .air-datepicker-nav--action:active path {
+    stroke: var(--accent-foreground);
+}
+.air-datepicker .air-datepicker-nav--title.-disabled-,
+.air-datepicker .air-datepicker-nav--title.-disabled-:hover {
+    background: none;
+    color: var(--popover-foreground);
+    cursor: default;
+}
+.air-datepicker .air-datepicker-button {
+    color: var(--adp-btn-color);
+    font-weight: 500;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+.air-datepicker .air-datepicker-button:hover,
+.air-datepicker .air-datepicker-button:focus-visible,
+.air-datepicker .air-datepicker-button:active {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    outline: none;
+}
+.air-datepicker .air-datepicker-button:focus-visible,
+.air-datepicker .air-datepicker-nav--title:focus-visible,
+.air-datepicker .air-datepicker-nav--action:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+}
 .air-datepicker.-active- { z-index: 2100; }
 
 /* A group joins the CONTROL, even when a wrapper stands in the way.
@@ -1108,13 +1293,15 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     gap: 0.625rem;
     border-radius: var(--radius);
     border: 1px solid var(--border);
-    padding: 1rem;
+    padding: 0.875rem 1rem;
+    max-width: min(24rem, calc(100vw - 2rem));
     font-size: 0.875rem;
     line-height: 1.25rem;
     font-family: inherit;
     background: var(--popover);
     color: var(--popover-foreground);
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+    box-shadow: var(--elevation-3, 0 4px 12px rgb(0 0 0 / 0.1));
+    cursor: default;
 }
 .toastify[data-slot="sonner-toast"] svg { flex: none; width: 1rem; height: 1rem; }
 .toastify[data-slot="sonner-toast"][data-type="success"] svg { color: var(--primary); }
@@ -1140,6 +1327,7 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     transition: opacity 150ms;
 }
 .toastify[data-slot="sonner-toast"] [data-slot="sonner-action"]:hover { opacity: 0.9; }
+.toastify[data-slot="sonner-toast"] [data-slot="sonner-action"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* With an action in the row, the close button no longer needs to claim the free space. */
 .toastify[data-slot="sonner-toast"]:has([data-slot="sonner-action"]) .toast-close {
     margin-inline-start: 0;
@@ -1147,14 +1335,27 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
 
 .toastify[data-slot="sonner-toast"] .toast-close {
     margin-inline-start: auto;
-    padding-inline-start: 0.5rem;
-    opacity: 0.5;
+    padding: 0.125rem 0.25rem;
+    border-radius: calc(var(--radius) - 4px);
+    opacity: 0.6;
     color: inherit;
     font-size: 1rem;
     line-height: 1;
-    transition: opacity 150ms;
+    cursor: pointer;
+    transition: opacity 150ms, background-color 150ms, color 150ms;
 }
-.toastify[data-slot="sonner-toast"] .toast-close:hover { opacity: 1; }
+.toastify[data-slot="sonner-toast"] .toast-close:hover { opacity: 1; background: var(--accent); color: var(--accent-foreground); }
+.toastify[data-slot="sonner-toast"] .toast-close:focus-visible { opacity: 1; outline: 2px solid var(--ring); outline-offset: 2px; }
+/* Promoted into the top layer by ui.js so a modal dialog cannot cover it. The user-agent popover
+   sheet then adds inset:0 / overflow:auto, which would stretch a right-gravity toast across the
+   window: give the free edges back, and keep it inside a narrow viewport. */
+.toastify[data-slot="sonner-toast"][popover] {
+    left: auto;
+    bottom: auto;
+    overflow: visible;
+    max-inline-size: min(24rem, calc(100vw - 2rem));
+    inline-size: max-content;
+}
 
 @keyframes sh-spin { to { rotate: 360deg; } }
 
@@ -1181,11 +1382,15 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     border: 1px solid var(--input);
     border-radius: var(--radius);
     background: transparent;
+    color: var(--foreground);
     padding: 0.25rem 0.5rem;
     gap: 0.25rem;
     font-size: inherit;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    box-shadow: var(--elevation-1);
     transition: color 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.dark .ts-wrapper .ts-control {
+    background: color-mix(in oklab, var(--input) 30%, transparent);
 }
 /* Tom Select puts .focus on the wrapper, not on the control, and the control is not the
    element that takes focus — so shadcn's focus-visible ring has to be re-aimed here. */
@@ -1202,7 +1407,7 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    border-radius: calc(infinity * 1px);
+    border-radius: var(--radius-badge, var(--radius-sm));
     background: var(--secondary);
     color: var(--secondary-foreground);
     padding: 0.125rem 0.5rem;
@@ -1221,17 +1426,20 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     border: 0;
     padding: 0 0 0 0.125rem;
     color: inherit;
-    opacity: 0.6;
+    opacity: 0.65;
+    cursor: pointer;
+    transition: opacity 150ms, color 150ms;
 }
-.ts-wrapper.plugin-remove_button .item .remove:hover { opacity: 1; background: transparent; }
+.ts-wrapper.plugin-remove_button .item .remove:hover { opacity: 1; background: transparent; color: var(--foreground); }
 
 /* The list is a popover panel: same surface, same border, same radius as <SelectItem> sits on. */
 .ts-dropdown {
+    z-index: 2050;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--popover);
     color: var(--popover-foreground);
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+    box-shadow: var(--elevation-3, 0 4px 12px rgb(0 0 0 / 0.1));
     margin-top: 0.25rem;
     padding: 0.25rem;
     font-size: 0.875rem;
@@ -1239,8 +1447,18 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
 .ts-dropdown .option {
     border-radius: calc(var(--radius) - 2px);
     padding: 0.375rem 0.5rem;
+    color: var(--popover-foreground);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
 }
+.ts-dropdown .option:hover,
 .ts-dropdown .active { background: var(--accent); color: var(--accent-foreground); }
+.ts-dropdown .option.selected { background: color-mix(in oklch, var(--accent) 60%, transparent); color: var(--accent-foreground); font-weight: 500; }
+.ts-dropdown .option.selected:hover,
+.ts-dropdown .option.selected.active { background: var(--accent); color: var(--accent-foreground); }
+.ts-dropdown .option[aria-disabled="true"],
+.ts-dropdown .option.disabled { opacity: 0.5; cursor: not-allowed; }
+.ts-dropdown .optgroup-header { padding: 0.375rem 0.5rem; font-size: 0.75rem; color: var(--muted-foreground); background: transparent; }
 .ts-dropdown .no-results { padding: 0.375rem 0.5rem; color: var(--muted-foreground); }
 
 /* ---- Unpoly overlays: up-layer="new modal | drawer | popup | cover" -----------------------
@@ -1341,6 +1559,7 @@ html up-popup {
     background: var(--popover);
     color: var(--popover-foreground);
     padding: 1rem;
+    max-width: calc(100vw - 1rem);
     box-shadow: var(--elevation-3);
 }
 html up-popup[size="small"] { width: 12rem; }
@@ -1366,6 +1585,7 @@ up-cover up-cover-dismiss {
     font-size: 1.25rem;
     line-height: 1;
     color: var(--muted-foreground);
+    cursor: pointer;
     transition: color var(--duration-ui) var(--ease-ui), background-color var(--duration-ui) var(--ease-ui);
 }
 up-modal up-modal-dismiss:hover,
@@ -1419,6 +1639,24 @@ up-cover up-cover-dismiss:focus-visible {
 [data-slot="radio-group-item"] {
     min-inline-size: 1rem;
     min-block-size: 1rem;
+}
+
+/* ---- text-control states the utilities do not reach (unlayered) ------------------------
+   Autofill: Chromium paints its own pale-blue/yellow ground over `bg-transparent`, which in
+   dark mode is a white slab with unreadable text. The ground cannot be overridden directly, so
+   a very long transition holds it off and an inset shadow repaints it with the theme tokens.
+   Read-only: a locked field must not look editable, so it loses the focus ring's invitation and
+   takes the muted ground. */
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group-control"]):-webkit-autofill,
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group-control"]):-webkit-autofill:hover,
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group-control"]):-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    box-shadow: 0 0 0 1000px var(--background) inset;
+    transition: background-color 600000s 0s, color 600000s 0s;
+}
+:is([data-slot="input"], [data-slot="textarea"]):read-only:not(:disabled):not([type="hidden"]):not([type="file"]):not([type="range"]) {
+    background-color: color-mix(in oklab, var(--muted) 50%, transparent);
 }
 
 /* Media geometry is shared by the SSR and WebView hosts. Shadcn Button/Slider recipes
@@ -1545,10 +1783,80 @@ select[data-slot="select"].sr-only {
 [data-slot="copy-button"][data-copied] [data-copy-icon] { display: none; }
 [data-slot="copy-button"][data-copied] [data-copied-icon] { display: inline-block; }
 
+/* Sonner top-stack clears sticky/fixed app headers when ui.js publishes --sonner-top-offset.
+   Do not transition `top` (toastify.css starts at -150px and slides through the header). */
+.toastify[data-slot="sonner-toast"] {
+    transition-property: opacity, transform;
+}
+.toastify[data-slot="sonner-toast"].toastify-top {
+    margin-top: var(--sonner-top-offset, 0px);
+}
+.toastify[data-slot="sonner-toast"].on {
+    opacity: 1;
+}
+
+/* Switch thumb positioning (unlayered): beats Tailwind utility display classes (inline-flex)
+   and positions the thumb reliably in both LTR and RTL without depending on calc(translate). */
+[data-slot="switch"] {
+    position: relative;
+}
+[data-slot="switch"]::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 1px;
+    block-size: 1rem;
+    inline-size: 1rem;
+    margin: 0;
+    translate: 0 -50%;
+    border-radius: 9999px;
+    background: var(--background);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+    transition: inset-inline-start 160ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+[data-slot="switch"]:checked::after {
+    inset-inline-start: calc(100% - 1rem - 1px);
+    translate: 0 -50%;
+}
+[data-slot="switch"][data-size="sm"]::after {
+    block-size: 0.75rem;
+    inline-size: 0.75rem;
+}
+[data-slot="switch"][data-size="sm"]:checked::after {
+    inset-inline-start: calc(100% - 0.75rem - 1px);
+    translate: 0 -50%;
+}
+
+/* Dialogs opened from inside nowrap/right-aligned table cells must not inherit cell wrapping/alignment. */
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"] {
+    white-space: normal;
+    text-align: start;
+}
+
+/* Interactive menu, select, and combobox items: consistent pointer cursor and hover contrast. */
+:is([data-slot="dropdown-menu-item"], [data-slot="combobox-item"], [data-slot="select-item"], [data-slot="command-item"]):not([data-disabled]),
+[data-slot="select-trigger"]:not(:disabled),
+[data-slot="combobox-trigger"]:not(:disabled) {
+    cursor: pointer;
+}
+:is([data-slot="dropdown-menu-item"], [data-slot="combobox-item"], [data-slot="select-item"]):not([data-disabled]):not([data-variant="destructive"]):hover {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+}
+[data-slot="dropdown-menu-item"][data-variant="destructive"]:not([data-disabled]):hover {
+    background-color: color-mix(in oklch, var(--destructive) 10%, transparent);
+    color: color-mix(in oklch, var(--destructive) 76%, black);
+}
+.dark [data-slot="dropdown-menu-item"][data-variant="destructive"]:not([data-disabled]):hover {
+    background-color: color-mix(in oklch, var(--destructive) 18%, transparent);
+    color: color-mix(in oklch, var(--destructive) 82%, white);
+}
+
 /* Interactive Rating keeps stars 1..selected filled when ui.js updates data-filled on change. */
 [data-slot="rating"][data-interactive] [data-rating-star][data-filled="true"] svg {
     fill: currentColor;
-    color: var(--chart-4, #f59e0b);
+    color: var(--rating-color, #d97706);
 }
 [data-slot="rating"][data-interactive] [data-rating-star]:not([data-filled="true"]) svg {
     fill: none;
