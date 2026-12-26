@@ -33,10 +33,10 @@
 
 @code {
     /// <summary>Names both navigation landmarks, so a page with a second nav can tell them apart.</summary>
-    [Parameter] public string Label { get; set; } = "Dock";
+    [Parameter] public string Label { get => field ?? UiText.Dock; set; }
 
     /// <summary>The phone button's accessible name; the button itself is only an icon.</summary>
-    [Parameter] public string ToggleLabel { get; set; } = "Open navigation";
+    [Parameter] public string ToggleLabel { get => field ?? UiText.OpenNavigation; set; }
 
     /// <summary>Upstream's <c>desktopClassName</c>: extra classes on the row of tiles.</summary>
     [Parameter] public string? DesktopClass { get; set; }

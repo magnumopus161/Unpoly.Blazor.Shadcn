@@ -5,9 +5,14 @@
    recipe keys off. Without the attribute the vertical classes never applied and every Field in
    the library laid itself out as a row. *@
 
-<div data-slot="field" role="group" data-orientation="@Orientation"
-     data-invalid="@(Invalid ? "true" : null)" data-disabled="@(Disabled ? "true" : null)"
-     class="@Classes" @attributes="AdditionalAttributes">@ChildContent</div>
+@* Invalid reaches the controls inside as aria-invalid. A field that is not invalid passes on
+   whatever surrounds it. *@
+
+<CascadingValue Value="@(Invalid ? new FieldState(true, Field?.DescribedBy) : Field)" TValue="FieldState">
+    <div data-slot="field" role="group" data-orientation="@Orientation"
+         data-invalid="@(Invalid ? "true" : null)" data-disabled="@(Disabled ? "true" : null)"
+         class="@Classes" @attributes="AdditionalAttributes">@ChildContent</div>
+</CascadingValue>
 
 @code {
     /// <summary>

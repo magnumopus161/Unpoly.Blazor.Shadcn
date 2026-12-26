@@ -1,9 +1,9 @@
 @inherits UiComponentBase
 
-@* One slide. aria-roledescription="slide" is upstream's, and the reason each item is announced
+@* One slide. aria-roledescription="@UiText.SlideRole" is upstream's, and the reason each item is announced
    as a slide rather than an anonymous group. *@
 
-<div data-slot="carousel-item" role="group" aria-roledescription="slide" class="@Classes"
+<div data-slot="carousel-item" role="group" aria-roledescription="@UiText.SlideRole" class="@Classes"
      @attributes="AdditionalAttributes">@ChildContent</div>
 
 @code {

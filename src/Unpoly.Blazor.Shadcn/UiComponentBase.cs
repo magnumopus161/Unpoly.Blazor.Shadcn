@@ -31,6 +31,44 @@ public abstract class UiComponentBase : ComponentBase
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
+    [Inject] IServiceProvider Services { get; set; } = default!;
+
+    /// <summary>Set by the surrounding FormField or Field; null outside one.</summary>
+    [CascadingParameter] private protected FieldState? Field { get; set; }
+
+    UiLabels? _uiText;
+
+    /// <summary>The app's registered <see cref="UiLabels"/>, or the English ones.</summary>
+    protected UiLabels UiText => _uiText ??= Services.GetService(typeof(UiLabels)) as UiLabels ?? UiLabels.Default;
+
+    private protected T? Service<T>() where T : class => Services.GetService(typeof(T)) as T;
+
+    /// <summary>
+    /// The control's attributes plus aria-invalid and aria-describedby from the field around it.
+    /// A hand-written aria-invalid wins; hand-written aria-describedby ids are kept and the
+    /// field's are added after them.
+    /// </summary>
+    protected IReadOnlyDictionary<string, object>? WithField(IReadOnlyDictionary<string, object>? own)
+    {
+        if (Field is not { } field || (!field.Invalid && field.DescribedBy is null)) return own;
+
+        var merged = own is null
+            ? new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, object>(own, StringComparer.OrdinalIgnoreCase);
+
+        if (field.Invalid && merged.GetValueOrDefault("aria-invalid") is null)
+            merged["aria-invalid"] = "true";
+
+        if (field.DescribedBy is { } id)
+        {
+            var given = merged.GetValueOrDefault("aria-describedby")?.ToString();
+            merged["aria-describedby"] = string.IsNullOrWhiteSpace(given) ? id
+                : given.Split(' ').Contains(id) ? given : $"{given} {id}";
+        }
+
+        return merged;
+    }
+
     // What only means something on the form control itself. A component that wraps its input in a
     // label or a div splats everything else onto the wrapper, where these would do nothing.
     static readonly HashSet<string> ControlAttributes = new(StringComparer.OrdinalIgnoreCase)

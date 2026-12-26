@@ -13,5 +13,5 @@
     [Parameter] public bool ShowCloseButton { get; set; }
 
     /// <summary>The label on that button. shadcn hardcodes "Close"; this is a parameter.</summary>
-    [Parameter] public string CloseLabel { get; set; } = "Close";
+    [Parameter] public string CloseLabel { get => field ?? UiText.Close; set; }
 }

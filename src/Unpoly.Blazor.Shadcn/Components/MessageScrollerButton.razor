@@ -31,7 +31,7 @@
     [Parameter] public string Size { get; set; } = "icon-sm";
 
     /// <summary>Announced when the button carries only an icon.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Jump to the newest message";
+    [Parameter] public string AriaLabel { get => field ?? UiText.JumpToNewest; set; }
 
     const string Base =
         "absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground " +

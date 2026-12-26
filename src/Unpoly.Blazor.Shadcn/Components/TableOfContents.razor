@@ -24,7 +24,7 @@
 
     [Parameter] public string? Title { get; set; }
 
-    [Parameter] public string AriaLabel { get; set; } = "Mục lục";
+    [Parameter] public string AriaLabel { get => field ?? UiText.TableOfContents; set; }
 
     string Classes => Cn(Class);
 }

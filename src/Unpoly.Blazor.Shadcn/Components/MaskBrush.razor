@@ -22,7 +22,7 @@
 @code {
     [Parameter] public int Size { get; set; } = 32;
     [Parameter] public double Opacity { get; set; } = 1;
-    [Parameter] public string Label { get; set; } = "Mask. Arrows move brush, Space paints, Shift plus arrows paints a line.";
+    [Parameter] public string Label { get => field ?? UiText.Mask; set; }
     protected override void OnParametersSet()
     {
         if (Size < 1 || Size > 256 || !double.IsFinite(Opacity) || Opacity <= 0 || Opacity > 1) throw new ArgumentOutOfRangeException(nameof(Size));

@@ -17,13 +17,13 @@
     <input type="text" data-slot="date-picker" name="@Name" value="@Value"
            data-range="@Range" data-end-name="@(Range ? EndName : null)" data-end-value="@(Range ? EndValue : null)"
            autocomplete="off" class="@Classes" @onchange="OnChange"
-           @attributes="AdditionalAttributes" />
+           @attributes="WithField(AdditionalAttributes)" />
 }
 else
 {
     <input type="text" data-slot="date-picker" name="@Name" value="@Value"
            data-range="@Range" data-end-name="@(Range ? EndName : null)" data-end-value="@(Range ? EndValue : null)"
-           autocomplete="off" class="@Classes" @attributes="AdditionalAttributes" />
+           autocomplete="off" class="@Classes" @attributes="WithField(AdditionalAttributes)" />
 }
 
 @code {

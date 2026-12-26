@@ -13,7 +13,7 @@
    role=region + aria-roledescription is upstream's, and it is what makes a screen reader announce
    "carousel" rather than "group". *@
 
-<div data-slot="carousel" role="region" aria-roledescription="carousel"
+<div data-slot="carousel" role="region" aria-roledescription="@UiText.CarouselRole"
      aria-label="@AriaLabel" data-orientation="@Orientation" class="@Classes"
      @attributes="AdditionalAttributes">@ChildContent</div>
 
@@ -21,7 +21,7 @@
     [Parameter] public string Orientation { get; set; } = "horizontal";
 
     /// <summary>A carousel is a landmark; two on a page are indistinguishable without a name.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Carousel";
+    [Parameter] public string AriaLabel { get => field ?? UiText.Carousel; set; }
 
     const string Base =
         "relative";

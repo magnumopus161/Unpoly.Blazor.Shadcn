@@ -27,8 +27,8 @@
 @code {
     [Parameter, EditorRequired] public string Value { get; set; } = default!;
     [Parameter] public string? Label { get; set; }
-    [Parameter] public string CopiedLabel { get; set; } = "Copied";
-    [Parameter] public string AriaLabel { get; set; } = "Copy";
+    [Parameter] public string CopiedLabel { get => field ?? UiText.Copied; set; }
+    [Parameter] public string AriaLabel { get => field ?? UiText.Copy; set; }
     [Parameter] public string Variant { get; set; } = "outline";
     [Parameter] public string Size { get; set; } = "icon-sm";
 

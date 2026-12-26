@@ -10,11 +10,11 @@
    reaches the splat, so omitting it here silently drops the caller's value. *@
 @if (CheckedChanged.HasDelegate)
 {
-    <input type="radio" data-slot="radio-group-item" checked="@Checked" @onchange="OnChange" class="@Classes" @attributes="AdditionalAttributes" />
+    <input type="radio" data-slot="radio-group-item" checked="@Checked" @onchange="OnChange" class="@Classes" @attributes="WithField(AdditionalAttributes)" />
 }
 else
 {
-    <input type="radio" data-slot="radio-group-item" checked="@Checked" class="@Classes" @attributes="AdditionalAttributes" />
+    <input type="radio" data-slot="radio-group-item" checked="@Checked" class="@Classes" @attributes="WithField(AdditionalAttributes)" />
 }
 
 @code {

@@ -2067,7 +2067,10 @@
       const post = chip.querySelector('input[type="hidden"]')
       if (post) post.value = v
       const remove = chip.querySelector('[data-slot="combobox-chip-remove"]')
-      if (remove) remove.setAttribute('aria-label', `Remove ${text}`)
+      if (remove) {
+        // The server rendered the word in the app's language on the template chip.
+        remove.setAttribute('aria-label', `${remove.getAttribute('aria-label') || 'Remove'} ${text}`)
+      }
       chip.insertBefore(document.createTextNode(text), chip.firstChild)
       chips.insertBefore(chip, input && input.parentNode === chips ? input : null)
       return true
@@ -3717,6 +3720,11 @@
     const hidden = root.querySelector('[data-otp-value]')
     if (boxes.length === 0 || !hidden) return
 
+    // Rendered disabled so that without script only the <noscript> field posts. A fragment parsed by
+    // Unpoly has that field as a real element, so it is switched off as well.
+    hidden.disabled = false
+    root.querySelectorAll('[data-otp-fallback]').forEach((input) => { input.disabled = true })
+
     const sync = () => {
       const next = boxes.map((b) => b.value).join('')
       // An empty set of boxes never overwrites a value the SERVER rendered: the compiler ran
@@ -4256,6 +4264,10 @@
       if (event.newFragment) event.newFragment.value = select.value
     }
     select.addEventListener('up:fragment:keep', onKeep)
+
+    // Focus lands on the drawn button, so the field's error state has to be on it too.
+    for (const name of ['aria-invalid', 'aria-describedby'])
+      if (select.hasAttribute(name)) trigger.setAttribute(name, select.getAttribute(name))
 
     // The drawn button is what gets focus, so the select's name has to be on it.
     const named = select.getAttribute('aria-label')

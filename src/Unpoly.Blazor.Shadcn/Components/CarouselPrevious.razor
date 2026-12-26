@@ -11,7 +11,7 @@
 </button>
 
 @code {
-    [Parameter] public string Label { get; set; } = "Previous slide";
+    [Parameter] public string Label { get => field ?? UiText.PreviousSlide; set; }
 
     /// <summary>Must match the &lt;Carousel&gt; it is in. Razor has no context to read it from.</summary>
     [Parameter] public string Orientation { get; set; } = "horizontal";

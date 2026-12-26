@@ -194,7 +194,7 @@
     /// </summary>
     [Parameter] public bool ShowWeekNumber { get; set; }
 
-    [Parameter] public string WeekLabel { get; set; } = "Week";
+    [Parameter] public string WeekLabel { get => field ?? UiText.Week; set; }
 
     /// <summary>
     /// Extra classes for particular days, as shadcn's modifiersClassNames: a booked date struck
@@ -240,11 +240,11 @@
     /// <summary>The last year the year dropdown offers.</summary>
     [Parameter] public int? ToYear { get; set; }
 
-    [Parameter] public string MonthLabel { get; set; } = "Month";
-    [Parameter] public string YearLabel { get; set; } = "Year";
+    [Parameter] public string MonthLabel { get => field ?? UiText.Month; set; }
+    [Parameter] public string YearLabel { get => field ?? UiText.Year; set; }
 
-    [Parameter] public string PreviousLabel { get; set; } = "Previous month";
-    [Parameter] public string NextLabel { get; set; } = "Next month";
+    [Parameter] public string PreviousLabel { get => field ?? UiText.PreviousMonth; set; }
+    [Parameter] public string NextLabel { get => field ?? UiText.NextMonth; set; }
 
     /// <summary>
     /// The calendar SYSTEM to count months in — a Hijri month is not a Gregorian month with

@@ -17,7 +17,7 @@
 
 @code {
     /// <summary>Names the navigation landmark.</summary>
-    [Parameter] public string Label { get; set; } = "Main";
+    [Parameter] public string Label { get => field ?? UiText.MainNavigation; set; }
 
     // bg-background and the default border where upstream writes bg-white / dark:bg-neutral-900
     // and border-gray-200: the same white bar, from the theme.

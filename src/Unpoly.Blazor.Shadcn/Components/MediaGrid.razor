@@ -46,11 +46,11 @@
     [Parameter] public string? Error { get; set; }
     [Parameter] public string? NextPageHref { get; set; }
     [Parameter] public string? LightboxTarget { get; set; }
-    [Parameter] public string Label { get; set; } = "Media library";
-    [Parameter] public string EmptyLabel { get; set; } = "No media found.";
-    [Parameter] public string LoadingLabel { get; set; } = "Loading media…";
-    [Parameter] public string ThumbnailErrorLabel { get; set; } = "Preview unavailable";
-    [Parameter] public string MoreLabel { get; set; } = "Next page";
+    [Parameter] public string Label { get => field ?? UiText.MediaLibrary; set; }
+    [Parameter] public string EmptyLabel { get => field ?? UiText.NoMedia; set; }
+    [Parameter] public string LoadingLabel { get => field ?? UiText.LoadingMedia; set; }
+    [Parameter] public string ThumbnailErrorLabel { get => field ?? UiText.PreviewUnavailable; set; }
+    [Parameter] public string MoreLabel { get => field ?? UiText.NextPage; set; }
 
     static string? Thumbnail(MediaAsset item) => item.ThumbnailSrc ?? (item.IsVideo ? null : item.Src);
 }

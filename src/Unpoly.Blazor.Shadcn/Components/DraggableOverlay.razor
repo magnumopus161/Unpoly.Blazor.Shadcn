@@ -13,8 +13,8 @@
     [Parameter] public double Snap { get; set; } = .01;
     [Parameter] public double? CoordinateWidth { get; set; }
     [Parameter] public double? CoordinateHeight { get; set; }
-    [Parameter] public string MoveLabel { get; set; } = "Move overlay with arrow keys";
-    [Parameter] public string ResizeLabel { get; set; } = "Resize overlay with arrow keys";
+    [Parameter] public string MoveLabel { get => field ?? UiText.MoveOverlay; set; }
+    [Parameter] public string ResizeLabel { get => field ?? UiText.ResizeOverlay; set; }
     static string F(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     protected override void OnParametersSet()
     {

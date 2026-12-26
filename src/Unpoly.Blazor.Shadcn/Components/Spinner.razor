@@ -14,7 +14,7 @@
 
 @code {
     /// <summary>What a screen reader announces. Say what is loading when you know.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Loading";
+    [Parameter] public string AriaLabel { get => field ?? UiText.Loading; set; }
 
     const string Base = "size-4 animate-spin";
 

@@ -1554,3 +1554,9 @@ select[data-slot="select"].sr-only {
     fill: none;
     color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
 }
+
+/* InputOtp without script: the six boxes cannot post as one value, so the <noscript> field stands
+   in for them. Unlayered and !important, because the boxes carry display utilities of their own. */
+@media (scripting: none) {
+    [data-slot="input-otp"] > :not(noscript) { display: none !important; }
+}

@@ -16,7 +16,7 @@
 
 @code {
     /// <summary>Names the navigation landmark.</summary>
-    [Parameter] public string Label { get; set; } = "Bottom navigation";
+    [Parameter] public string Label { get => field ?? UiText.BottomNavigation; set; }
 
     /// <summary>Pins the bar to the bottom of the window, centred, above the page.</summary>
     [Parameter] public bool StickyBottom { get; set; }

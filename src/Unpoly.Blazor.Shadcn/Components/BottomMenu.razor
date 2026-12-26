@@ -25,7 +25,7 @@
 
 @code {
     /// <summary>Names the group of buttons for a screen reader.</summary>
-    [Parameter] public string Label { get; set; } = "Menu";
+    [Parameter] public string Label { get => field ?? UiText.Menu; set; }
 
     /// <summary>Prefix for the panel ids, unique per menu so two menus on a page never share one.</summary>
     internal string IdPrefix { get; } = "bottom-menu-" + Guid.NewGuid().ToString("N")[..8];

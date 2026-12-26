@@ -5155,6 +5155,9 @@
       --tw-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
     }
   }
+  .has-\[\[aria-invalid\=true\]\]\:border-destructive:has(:is([aria-invalid=true])) {
+    border-color: var(--destructive);
+  }
   .has-\[\[data-slot\=input-group-control\]\:focus-visible\]\:border-ring:has(:is([data-slot=input-group-control]:focus-visible)) {
     border-color: var(--ring);
   }
@@ -9247,6 +9250,11 @@ select[data-slot="select"].sr-only {
   color: var(--muted-foreground);
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  }
+}
+@media (scripting: none) {
+  [data-slot="input-otp"] > :not(noscript) {
+    display: none !important;
   }
 }
 :root {

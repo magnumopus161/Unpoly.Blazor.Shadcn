@@ -12,7 +12,15 @@
    step, because six named fields would push the joining into every handler. *@
 
 <div data-slot="input-otp" data-length="@Length" class="@Classes" @attributes="AdditionalAttributes">
-    <input type="hidden" name="@Name" value="@Value" data-otp-value />
+    @* Without script the boxes cannot post as one value, so CSS hides them and this one field
+       takes their place. ui.js enables the hidden input and switches the fallback off. *@
+    <noscript>
+        <input type="text" name="@Name" value="@Value" maxlength="@Length" inputmode="numeric"
+               autocomplete="one-time-code" aria-label="@UiText.OneTimeCode" data-otp-fallback
+               class="h-control w-48 rounded-md border border-input bg-transparent px-3 text-control"
+               @attributes="WithField(null)" />
+    </noscript>
+    <input type="hidden" name="@Name" value="@Value" data-otp-value disabled />
     @ChildContent
 </div>
 

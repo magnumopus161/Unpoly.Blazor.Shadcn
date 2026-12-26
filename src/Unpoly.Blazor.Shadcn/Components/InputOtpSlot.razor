@@ -6,7 +6,7 @@
 
 <input data-slot="input-otp-slot" type="text" inputmode="numeric" maxlength="1"
        autocomplete="@(First ? "one-time-code" : "off")"
-       aria-label="@AriaLabel" class="@Classes" @attributes="AdditionalAttributes" />
+       aria-label="@AriaLabel" class="@Classes" @attributes="WithField(AdditionalAttributes)" />
 
 @code {
     /// <summary>The first box takes the autofill hint.</summary>

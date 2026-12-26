@@ -4,7 +4,7 @@
      class="@Classes" @attributes="AdditionalAttributes">@ChildContent</nav>
 
 @code {
-    [Parameter] public string AriaLabel { get; set; } = "pagination";
+    [Parameter] public string AriaLabel { get => field ?? UiText.Pagination; set; }
 
     string Classes => Cn("mx-auto flex w-full justify-center", Class);
 }

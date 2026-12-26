@@ -26,8 +26,8 @@
     string? _autoId;
 
     string ElementId => Id is { Length: > 0 } ? Id : _autoId ??= IdScope.Next(IdNav, "media", RetryLabel, Label, InitialIndex);
-    [Parameter] public string RetryLabel { get; set; } = "Retry";
-    [Parameter] public string Label { get; set; } = "Media preview";
+    [Parameter] public string RetryLabel { get => field ?? UiText.Retry; set; }
+    [Parameter] public string Label { get => field ?? UiText.MediaPreview; set; }
     [Parameter] public IReadOnlyList<MediaAsset> Items { get; set; } = Array.Empty<MediaAsset>();
     [Parameter] public int InitialIndex { get; set; }
 }

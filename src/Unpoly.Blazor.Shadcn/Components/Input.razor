@@ -15,11 +15,11 @@
 @if (ValueChanged.HasDelegate)
 {
     <input type="@Type" data-slot="input" class="@Classes" value="@Value"
-           @onchange="OnChange" @attributes="AdditionalAttributes" />
+           @onchange="OnChange" @attributes="WithField(AdditionalAttributes)" />
 }
 else
 {
-    <input type="@Type" data-slot="input" class="@Classes" value="@Value" @attributes="AdditionalAttributes" />
+    <input type="@Type" data-slot="input" class="@Classes" value="@Value" @attributes="WithField(AdditionalAttributes)" />
 }
 
 @code {

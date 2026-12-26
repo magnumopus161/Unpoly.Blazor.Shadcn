@@ -30,6 +30,6 @@
     /// <summary>The shortcut that opens it, as "mod+k" — mod is ⌘ on a Mac and Ctrl elsewhere.</summary>
     [Parameter] public string Key { get; set; } = "mod+k";
 
-    [Parameter] public string Title { get; set; } = "Command palette";
-    [Parameter] public string Description { get; set; } = "Search for a command to run.";
+    [Parameter] public string Title { get => field ?? UiText.CommandTitle; set; }
+    [Parameter] public string Description { get => field ?? UiText.CommandDescription; set; }
 }

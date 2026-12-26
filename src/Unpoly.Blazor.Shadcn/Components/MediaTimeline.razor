@@ -24,7 +24,7 @@
     [Parameter] public IReadOnlyList<MediaClip> Clips { get; set; } = Array.Empty<MediaClip>();
     [Parameter] public double Duration { get; set; } = 60;
     [Parameter] public double Snap { get; set; } = .1;
-    [Parameter] public string Label { get; set; } = "Media timeline. Arrows move or trim clips; up and down change tracks.";
+    [Parameter] public string Label { get => field ?? UiText.MediaTimeline; set; }
     static string F(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     protected override void OnParametersSet()
     {

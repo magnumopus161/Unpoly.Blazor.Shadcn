@@ -27,7 +27,7 @@
     /// opposite of the group's. Upstream keys its classes off this attribute.</summary>
     [Parameter] public string Orientation { get; set; } = "vertical";
 
-    [Parameter] public string AriaLabel { get; set; } = "Resize";
+    [Parameter] public string AriaLabel { get => field ?? UiText.Resize; set; }
 
     const string Base =
         "relative flex w-px items-center justify-center bg-border after:absolute " +

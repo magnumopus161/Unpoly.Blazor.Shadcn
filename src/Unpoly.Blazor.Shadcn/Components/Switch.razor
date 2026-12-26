@@ -11,12 +11,12 @@
 @if (CheckedChanged.HasDelegate)
 {
     <input type="checkbox" role="switch" data-slot="switch" data-size="@Size" class="@Classes"
-           checked="@Checked" @onchange="OnChange" @attributes="AdditionalAttributes" />
+           checked="@Checked" @onchange="OnChange" @attributes="WithField(AdditionalAttributes)" />
 }
 else
 {
     <input type="checkbox" role="switch" data-slot="switch" data-size="@Size" class="@Classes"
-           checked="@Checked" @attributes="AdditionalAttributes" />
+           checked="@Checked" @attributes="WithField(AdditionalAttributes)" />
 }
 
 @code {

@@ -11,7 +11,7 @@
 </div>
 
 @code {
-    [Parameter] public string AriaLabel { get; set; } = "Form actions";
+    [Parameter] public string AriaLabel { get => field ?? UiText.FormActions; set; }
 
     const string Base =
         "sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-border " +

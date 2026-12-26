@@ -38,7 +38,7 @@
     [Parameter] public string Variant { get; set; } = "default";
     [Parameter] public RenderFragment? ActionsContent { get; set; }
     [Parameter] public string? DismissKey { get; set; }
-    [Parameter] public string DismissLabel { get; set; } = "Dismiss";
+    [Parameter] public string DismissLabel { get => field ?? UiText.Dismiss; set; }
 
     string Role => Variant == "destructive" ? "alert" : "status";
 

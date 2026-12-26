@@ -1,7 +1,7 @@
 # Gotchas
 
 ## Contents
-Writing Razor · Behaviour · Known library bugs · Security · Build and styling · Testing
+Writing Razor · Forms and labels · Behaviour · Known library bugs · Security · Build and styling · Testing
 
 ## Writing Razor
 
@@ -18,6 +18,20 @@ Writing Razor · Behaviour · Known library bugs · Security · Build and stylin
   posts without script, and split posted values on commas server-side.
 - A `<Skeleton>` rendered by the server is never seen. Put it in a `<template>` in the layout and
   use `up-placeholder`.
+
+## Forms and labels
+
+- Only a control inside `<FormField Message>` (or `<Field Invalid>`) is marked `aria-invalid` and
+  `aria-describedby`. A `<FormMessage>` placed beside a control by hand links nothing: wrap
+  both in `<FormField For="x" Message="...">`.
+- Built-in words are English until the app registers labels:
+  `builder.Services.AddSingleton(UiLabels.Vietnamese);`. The `data-ask` dialog is not one of them:
+  set `window.shadcnUi = { confirmText, cancelText }`.
+- `data-ask` does nothing without JS: the form submits or the link follows unconfirmed. Where
+  that matters, send the reader to a confirmation page instead.
+- Some text is still English: the buttons inside ImageCanvas, ImageCrop, MaskBrush, MediaTimeline
+  and MediaLightbox, the ui.js media status lines, and the copy inside PricingTable,
+  GrowthBusiness and SubscriptionDetails.
 
 ## Behaviour
 
@@ -43,7 +57,6 @@ before working around one, and delete the entry once fixed.
 
 | Symptom | Do |
 |---|---|
-| `<InputOtp>` posts empty without JS | `<Input inputmode="numeric">` if it must work without script |
 | `<Combobox>` cannot change value without JS | `<NativeSelect>` when no-JS must work |
 | `<Calendar CaptionLayout="dropdown">` inside a `<form>` nests a form, which the browser drops | keep the calendar outside the form |
 | Attributes passed to Dialog, Sheet, Drawer go to the inner panel, not `<dialog>` | name the dialog with its `Title` component |

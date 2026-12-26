@@ -13,7 +13,7 @@
 
 @code {
     /// <summary>A page can hold several navs; without a name they are announced identically.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Main";
+    [Parameter] public string AriaLabel { get => field ?? UiText.MainNavigation; set; }
 
     const string Base =
         "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center";

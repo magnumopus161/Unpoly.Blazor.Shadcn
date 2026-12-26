@@ -44,14 +44,14 @@
 
 @code {
     [Parameter] public string? Src { get; set; }
-    [Parameter] public string Alt { get; set; } = "Image to crop";
+    [Parameter] public string Alt { get => field ?? UiText.ImageToCrop; set; }
     /// <summary>Width divided by height; null allows free-form cropping.</summary>
     [Parameter] public double? AspectRatio { get; set; }
     [Parameter] public bool Circular { get; set; }
     /// <summary>Maximum exported PNG size in bytes (0 means unlimited).</summary>
     [Parameter] public long MaxImageSize { get; set; }
-    [Parameter] public string ApplyLabel { get; set; } = "Apply crop";
-    [Parameter] public string ResetLabel { get; set; } = "Reset crop";
+    [Parameter] public string ApplyLabel { get => field ?? UiText.ApplyCrop; set; }
+    [Parameter] public string ResetLabel { get => field ?? UiText.ResetCrop; set; }
     static readonly (double Value, string Label)[] Ratios = { (1, "1:1"), (4d / 3, "4:3"), (16d / 9, "16:9") };
     static string F(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     protected override void OnParametersSet()

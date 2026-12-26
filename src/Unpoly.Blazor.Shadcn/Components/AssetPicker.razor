@@ -23,10 +23,10 @@
     string? _autoId;
 
     string ElementId => Id is { Length: > 0 } ? Id : _autoId ??= IdScope.Next(IdNav, "assets", Label, SelectionLabel, ClearLabel, ConfirmLabel, Loading, Error, NextPageHref);
-    [Parameter] public string Label { get; set; } = "Choose assets";
-    [Parameter] public string SelectionLabel { get; set; } = "Selected assets:";
-    [Parameter] public string ClearLabel { get; set; } = "Clear selection";
-    [Parameter] public string ConfirmLabel { get; set; } = "Use selected assets";
+    [Parameter] public string Label { get => field ?? UiText.ChooseAssets; set; }
+    [Parameter] public string SelectionLabel { get => field ?? UiText.SelectedAssets; set; }
+    [Parameter] public string ClearLabel { get => field ?? UiText.ClearSelection; set; }
+    [Parameter] public string ConfirmLabel { get => field ?? UiText.UseSelectedAssets; set; }
     [Parameter] public IReadOnlyList<MediaAsset> Items { get; set; } = Array.Empty<MediaAsset>();
     [Parameter] public IReadOnlySet<string> SelectedIds { get; set; } = new HashSet<string>();
     [Parameter] public bool Loading { get; set; }

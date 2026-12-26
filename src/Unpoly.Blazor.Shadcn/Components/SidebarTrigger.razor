@@ -15,7 +15,7 @@
 </button>
 
 @code {
-    [Parameter] public string AriaLabel { get; set; } = "Toggle sidebar";
+    [Parameter] public string AriaLabel { get => field ?? UiText.ToggleSidebar; set; }
 
     /// <summary>The id of the sidebar it controls, if the page has more than one.</summary>
     [Parameter] public string? Controls { get; set; }

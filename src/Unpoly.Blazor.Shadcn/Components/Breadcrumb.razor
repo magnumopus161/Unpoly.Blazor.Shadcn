@@ -3,5 +3,5 @@
 <nav aria-label="@AriaLabel" data-slot="breadcrumb" class="@Class" @attributes="AdditionalAttributes">@ChildContent</nav>
 
 @code {
-    [Parameter] public string AriaLabel { get; set; } = "breadcrumb";
+    [Parameter] public string AriaLabel { get => field ?? UiText.Breadcrumb; set; }
 }

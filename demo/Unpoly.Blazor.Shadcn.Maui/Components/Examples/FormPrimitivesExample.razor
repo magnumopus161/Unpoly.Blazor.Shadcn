@@ -7,3 +7,8 @@
     <FormMessage Message="That key has been revoked." />
     <FormDescription>Keys are shown once. Generate a new one to replace it.</FormDescription>
 </FormItem>
+
+@* A Message on <FormField> marks the control inside aria-invalid and describes it by the error. *@
+<FormField For="prim-email" Label="Email" Message="Enter an email address." Class="w-[360px]">
+    <Input id="prim-email" name="email" type="email" value="not-an-address" />
+</FormField>

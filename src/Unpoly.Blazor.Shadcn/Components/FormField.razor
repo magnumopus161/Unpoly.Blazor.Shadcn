@@ -9,21 +9,27 @@
    field that needs a shape this does not cover composes <FormItem> / <FormLabel> /
    <FormDescription> / <FormMessage> by hand exactly as in shadcn. *@
 
-<FormItem Class="@Class" @attributes="AdditionalAttributes">
-    @if (Label is not null)
-    {
-        <FormLabel For="@For" Error="@(Message is not null)">@Label</FormLabel>
-    }
-    @ChildContent
-    @if (Description is not null && Message is null)
-    {
-        <FormDescription>@Description</FormDescription>
-    }
-    <FormMessage Message="@Message" />
-</FormItem>
+@* The controls inside learn that the field failed, and which paragraph says why, from a cascading
+   value: they are marked aria-invalid and aria-describedby on the server, with no script. *@
+
+<CascadingValue Value="State" TValue="FieldState">
+    <FormItem Class="@Class" @attributes="AdditionalAttributes">
+        @if (Label is not null)
+        {
+            <FormLabel For="@For" Error="@(Message is not null)">@Label</FormLabel>
+        }
+        @ChildContent
+        @if (Description is not null && Message is null)
+        {
+            <FormDescription id="@DescriptionId">@Description</FormDescription>
+        }
+        <FormMessage Message="@Message" id="@ErrorId" />
+    </FormItem>
+</CascadingValue>
 
 @code {
-    /// <summary>The id of the control inside, so the label points at it.</summary>
+    /// <summary>The id of the control inside, so the label points at it. The error gets
+    /// <c>{For}-error</c> and the description <c>{For}-description</c>.</summary>
     [Parameter] public string? For { get; set; }
 
     [Parameter] public string? Label { get; set; }
@@ -33,4 +39,15 @@
 
     /// <summary>The validation error. Null means the field is fine and nothing is rendered.</summary>
     [Parameter] public string? Message { get; set; }
+
+    string? _autoId;
+
+    string IdBase => For is { Length: > 0 } ? For : _autoId ??=
+        Service<NavigationManager>() is { } nav ? IdScope.Next(nav, "field", Label, Description) : $"field-{Guid.NewGuid():N}";
+
+    string? ErrorId => Message is null ? null : $"{IdBase}-error";
+
+    string? DescriptionId => Description is null || Message is not null ? null : $"{IdBase}-description";
+
+    FieldState State => new(Message is not null, ErrorId ?? DescriptionId);
 }

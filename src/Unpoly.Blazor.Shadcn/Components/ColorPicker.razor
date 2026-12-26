@@ -37,10 +37,10 @@
     [Parameter] public string? Value { get; set; }
 
     /// <summary>What the swatch is called aloud. Distinct from <see cref="HexLabel"/> on purpose.</summary>
-    [Parameter] public string SwatchLabel { get; set; } = "Pick a colour";
+    [Parameter] public string SwatchLabel { get => field ?? UiText.PickColour; set; }
 
     /// <summary>What the text field is called aloud.</summary>
-    [Parameter] public string HexLabel { get; set; } = "Colour value (hex)";
+    [Parameter] public string HexLabel { get => field ?? UiText.HexColour; set; }
 
     static string? Normalize(string? value)
     {

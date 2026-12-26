@@ -28,7 +28,7 @@
     <input type="hidden" data-slot="file-upload-value" name="@Name" value="@Value" disabled="@SubmitWithForm" />
 
     <div data-slot="file-upload-zone" role="button" tabindex="0" aria-label="@Prompt"
-         class="@ZoneClasses">
+         class="@ZoneClasses" @attributes="WithField(null)">
 
         @* ChildContent (from UiComponentBase) replaces the preview and the prompt entirely, for a
            zone that is not showing a picture — a document, an avatar, a list of names. The behaviour
@@ -55,7 +55,7 @@
         @* Only native multipart mode posts the file itself. *@
         <input type="file" data-slot="file-upload-input" name="@(SubmitWithForm ? Name : null)"
                accept="@Accept" class="sr-only" required="@(Required && string.IsNullOrEmpty(Value))"
-               aria-label="@Prompt" disabled="@Disabled" />
+               aria-label="@Prompt" disabled="@Disabled" @attributes="WithField(null)" />
 
         @* On the picture rather than under it: a word underneath is a permanent offer to delete
            something that is usually not there, and it reads as prose rather than as a control. *@
@@ -109,7 +109,7 @@
     [Parameter] public string Ratio { get; set; } = "aspect-video";
 
     /// <summary>What the empty zone says. Also the accessible name of the zone and the picker.</summary>
-    [Parameter] public string Prompt { get; set; } = "Drop a file here, or click to choose";
+    [Parameter] public string Prompt { get => field ?? UiText.DropFile; set; }
 
     /// <summary>A second line: the size or shape a file should be.</summary>
     [Parameter] public string? Hint { get; set; }
@@ -121,7 +121,7 @@
     /// </summary>
     [Parameter] public string? PreviewBase { get; set; }
 
-    [Parameter] public string ClearLabel { get; set; } = "Remove";
+    [Parameter] public string ClearLabel { get => field ?? UiText.Remove; set; }
 
     [Parameter] public bool Disabled { get; set; }
 

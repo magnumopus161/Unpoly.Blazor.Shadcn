@@ -17,8 +17,8 @@
 </div>
 @code {
     [Parameter] public string? Src { get; set; }
-    [Parameter] public string Alt { get; set; } = "Canvas image";
-    [Parameter] public string Label { get; set; } = "Image canvas. Use arrows to pan, plus and minus to zoom, Home to fit.";
+    [Parameter] public string Alt { get => field ?? UiText.CanvasImage; set; }
+    [Parameter] public string Label { get => field ?? UiText.ImageCanvas; set; }
     [Parameter] public int Width { get; set; } = 1024;
     [Parameter] public int Height { get; set; } = 1024;
     protected override void OnParametersSet()

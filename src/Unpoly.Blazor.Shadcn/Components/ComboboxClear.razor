@@ -9,7 +9,7 @@
 </button>
 
 @code {
-    [Parameter] public string Label { get; set; } = "Clear";
+    [Parameter] public string Label { get => field ?? UiText.Clear; set; }
 
     const string Base =
         "opacity-60 hover:opacity-100";

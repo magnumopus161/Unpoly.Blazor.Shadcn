@@ -44,7 +44,7 @@
     [Parameter] public bool ShowCloseButton { get; set; } = true;
 
     /// <summary>The corner button's accessible name.</summary>
-    [Parameter] public string CloseLabel { get; set; } = "Close";
+    [Parameter] public string CloseLabel { get => field ?? UiText.Close; set; }
 
     const string Base =
         "grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-lg border bg-background p-6 " +

@@ -9,11 +9,11 @@
 @if (ValueChanged.HasDelegate)
 {
     <textarea data-slot="textarea" class="@Classes" @onchange="OnChange"
-              @attributes="AdditionalAttributes">@Value</textarea>
+              @attributes="WithField(AdditionalAttributes)">@Value</textarea>
 }
 else
 {
-    <textarea data-slot="textarea" class="@Classes" @attributes="AdditionalAttributes">@Value</textarea>
+    <textarea data-slot="textarea" class="@Classes" @attributes="WithField(AdditionalAttributes)">@Value</textarea>
 }
 
 @code {

@@ -5,13 +5,13 @@
 
 <input type="text" data-slot="combobox-chip-input" role="combobox" autocomplete="off"
        aria-autocomplete="list" aria-expanded="false" aria-label="@AriaLabel"
-       placeholder="@Placeholder" class="@Classes" @attributes="AdditionalAttributes" />
+       placeholder="@Placeholder" class="@Classes" @attributes="WithField(AdditionalAttributes)" />
 
 @code {
     [Parameter] public string? Placeholder { get; set; }
 
     /// <summary>The placeholder is not a label, and a chip frame rarely has a visible one.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Search";
+    [Parameter] public string AriaLabel { get => field ?? UiText.Search; set; }
 
     const string Base =
         "min-w-16 flex-1 outline-none";

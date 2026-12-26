@@ -11,10 +11,10 @@
 </div>
 
 @code {
-    [Parameter] public string Placeholder { get; set; } = "Type a command or search…";
+    [Parameter] public string Placeholder { get => field ?? UiText.CommandPlaceholder; set; }
 
     /// <summary>The placeholder is not a label; a search field still needs a name.</summary>
-    [Parameter] public string AriaLabel { get; set; } = "Search";
+    [Parameter] public string AriaLabel { get => field ?? UiText.Search; set; }
 
     const string Base =
         "flex h-10 w-full rounded-md bg-transparent py-3 text-control outline-hidden " +

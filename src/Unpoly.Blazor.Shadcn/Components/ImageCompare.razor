@@ -46,11 +46,11 @@
 @code {
     [Parameter, EditorRequired] public string BeforeSrc { get; set; } = default!;
     [Parameter, EditorRequired] public string AfterSrc { get; set; } = default!;
-    [Parameter] public string BeforeLabel { get; set; } = "Before";
-    [Parameter] public string AfterLabel { get; set; } = "After";
+    [Parameter] public string BeforeLabel { get => field ?? UiText.Before; set; }
+    [Parameter] public string AfterLabel { get => field ?? UiText.After; set; }
     [Parameter] public string Orientation { get; set; } = "Horizontal"; // Horizontal | Vertical
     [Parameter] public int InitialPosition { get; set; } = 50; // 0-100
-    [Parameter] public string Label { get; set; } = "Image comparison position";
+    [Parameter] public string Label { get => field ?? UiText.CompareSlider; set; }
     [Parameter] public bool ShowLabels { get; set; } = true;
     [Parameter] public string? Loading { get; set; }
     [Parameter] public string? FetchPriority { get; set; }

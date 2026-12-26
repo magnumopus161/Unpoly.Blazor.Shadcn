@@ -124,10 +124,10 @@ renders `<div>` · `data-slot="asset-picker"`
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `Id` | `string?` | — |  |
-| `Label` | `string` | `"Choose assets"` |  |
-| `SelectionLabel` | `string` | `"Selected assets:"` |  |
-| `ClearLabel` | `string` | `"Clear selection"` |  |
-| `ConfirmLabel` | `string` | `"Use selected assets"` |  |
+| `Label` | `string` | — |  |
+| `SelectionLabel` | `string` | — |  |
+| `ClearLabel` | `string` | — |  |
+| `ConfirmLabel` | `string` | — |  |
 | `Items` | `IReadOnlyList<MediaAsset>` | `Array.Empty<MediaAsset>()` |  |
 | `SelectedIds` | `IReadOnlySet<string>` | `new HashSet<string>()` |  |
 | `Loading` | `bool` | — |  |
@@ -254,7 +254,7 @@ renders `<div>` · `data-slot="banner"`
 | `Variant` | `string` | `"default"` |  |
 | `ActionsContent` | `RenderFragment?` | — |  |
 | `DismissKey` | `string?` | — |  |
-| `DismissLabel` | `string` | `"Dismiss"` |  |
+| `DismissLabel` | `string` | — |  |
 
 ## `<BentoCard>`
 `data-slot="card"`
@@ -274,7 +274,7 @@ renders `<div>` · `data-slot="bottom-menu"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `"Menu"` |  |
+| `Label` | `string` | — |  |
 
 ## `<BottomMenuItem>`
 renders `<div>` · `data-slot="bottom-menu-panel"`
@@ -290,7 +290,7 @@ renders `<nav>` · `data-slot="bottom-nav-bar"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `"Bottom navigation"` |  |
+| `Label` | `string` | — |  |
 | `StickyBottom` | `bool` | — |  |
 
 ## `<BottomNavBarItem>`
@@ -307,14 +307,14 @@ renders `<nav>` · `data-slot="breadcrumb"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `"breadcrumb"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<BreadcrumbEllipsis>`
 renders `<span>` · `data-slot="breadcrumb-ellipsis"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `SrLabel` | `string` | `"More"` |  |
+| `SrLabel` | `string` | — |  |
 
 ## `<BreadcrumbItem>`
 renders `<li>` · `data-slot="breadcrumb-item"`
@@ -414,16 +414,16 @@ renders `<div>` · `data-slot="calendar"`
 | `To` | `DateOnly?` | — |  |
 | `Today` | `DateOnly?` | `DateOnly.FromDateTime(DateTime.Today)` |  |
 | `ShowWeekNumber` | `bool` | — |  |
-| `WeekLabel` | `string` | `"Week"` |  |
+| `WeekLabel` | `string` | — |  |
 | `DayContent` | `RenderFragment<DateOnly>?` | — |  |
 | `FirstDay` | `DayOfWeek` | `DayOfWeek.Monday` |  |
 | `CaptionLayout` | `string` | `"label"` |  |
 | `FromYear` | `int?` | — |  |
 | `ToYear` | `int?` | — |  |
-| `MonthLabel` | `string` | `"Month"` |  |
-| `YearLabel` | `string` | `"Year"` |  |
-| `PreviousLabel` | `string` | `"Previous month"` |  |
-| `NextLabel` | `string` | `"Next month"` |  |
+| `MonthLabel` | `string` | — |  |
+| `YearLabel` | `string` | — |  |
+| `PreviousLabel` | `string` | — |  |
+| `NextLabel` | `string` | — |  |
 
 ## `<Card>`
 renders `<div>` · `data-slot="card"`
@@ -468,7 +468,7 @@ renders `<div>` · `data-slot="carousel"`
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `Orientation` | `string` | `"horizontal"` |  |
-| `AriaLabel` | `string` | `"Carousel"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<CarouselContent>`
 renders `<div>` · `data-slot="carousel-content"`
@@ -489,7 +489,7 @@ renders `<button>` · `data-slot="carousel-next"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `"Next slide"` |  |
+| `Label` | `string` | — |  |
 | `Orientation` | `string` | `"horizontal"` |  |
 
 ## `<CarouselPrevious>`
@@ -497,7 +497,7 @@ renders `<button>` · `data-slot="carousel-previous"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `"Previous slide"` |  |
+| `Label` | `string` | — |  |
 | `Orientation` | `string` | `"horizontal"` |  |
 
 ## `<Chart>`
@@ -545,7 +545,7 @@ renders `<div>` · `data-slot="code-block"`
 | `HighlightNotations` | `bool` | `true` |  |
 | `SyntaxHighlighting` | `bool` | `true` |  |
 | `ShowCopy` | `bool` | `true` |  |
-| `CopyLabel` | `string` | `"Copy"` |  |
+| `CopyLabel` | `string` | — |  |
 | `ShowLineNumbers` | `bool` | — |  |
 
 ## `<Collapsible>`
@@ -573,8 +573,8 @@ renders `<div>` · `data-slot="color-picker"`
 | `Name` | `string?` | — |  |
 | `Id` | `string?` | — |  |
 | `Value` | `string?` | — |  |
-| `SwatchLabel` | `string` | `"Pick a colour"` |  |
-| `HexLabel` | `string` | `"Colour value (hex)"` |  |
+| `SwatchLabel` | `string` | — |  |
+| `HexLabel` | `string` | — |  |
 
 ## `<Combobox>`
 renders `<div>` · `data-slot="combobox"`
@@ -601,14 +601,14 @@ renders `<input>` · `data-slot="combobox-chip-input"`
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `Placeholder` | `string?` | — |  |
-| `AriaLabel` | `string` | `"Search"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<ComboboxChipRemove>`
 renders `<button>` · `data-slot="combobox-chip-remove"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `"Remove"` |  |
+| `Label` | `string` | — |  |
 
 ## `<ComboboxChips>`
 renders `<div>` · `data-slot="combobox-chips"`
@@ -622,7 +622,7 @@ renders `<button>` · `data-slot="combobox-clear"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `"Clear"` |  |
+| `Label` | `string` | — |  |
 
 ## `<ComboboxContent>`
 renders `<div>` · `data-slot="combobox-content"`
@@ -650,6 +650,7 @@ _composition only_
 |---|---|---|---|
 | `Target` | `string?` | — |  |
 | `Placeholder` | `string?` | — |  |
+| `AriaLabel` | `string?` | — |  |
 | `Id` | `string?` | — |  |
 | `Name` | `string?` | — |  |
 | `Value` | `string?` | — |  |
@@ -657,7 +658,7 @@ _composition only_
 | `Invalid` | `bool` | — |  |
 | `ShowTrigger` | `bool` | `true` |  |
 | `ShowClear` | `bool` | — |  |
-| `OpenLabel` | `string` | `"Open list"` |  |
+| `OpenLabel` | `string` | — |  |
 
 ## `<ComboboxItem>`
 renders `<button>` · `data-slot="combobox-item"`
@@ -719,8 +720,8 @@ renders `<dialog>` · `data-slot="command-dialog"`
 |---|---|---|---|
 | `Id` | `string` | `default!` | **required** |
 | `Key` | `string` | `"mod+k"` |  |
-| `Title` | `string` | `"Command palette"` |  |
-| `Description` | `string` | `"Search for a command to run."` |  |
+| `Title` | `string` | — |  |
+| `Description` | `string` | — |  |
 
 ## `<CommandEmpty>`
 renders `<div>` · `data-slot="command-empty"`
@@ -739,8 +740,8 @@ renders `<div>` · `data-slot="command-input-wrapper"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Placeholder` | `string` | `"Type a command or search…"` |  |
-| `AriaLabel` | `string` | `"Search"` |  |
+| `Placeholder` | `string` | — |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<CommandItem>`
 renders `<a>` · `data-slot="command-item"`
@@ -871,8 +872,8 @@ renders `<button>` · `data-slot="copy-button"`
 |---|---|---|---|
 | `Value` | `string` | `default!` | **required** |
 | `Label` | `string?` | — |  |
-| `CopiedLabel` | `string` | `"Copied"` |  |
-| `AriaLabel` | `string` | `"Copy"` |  |
+| `CopiedLabel` | `string` | — |  |
+| `AriaLabel` | `string` | — |  |
 | `Variant` | `string` | `"outline"` |  |
 | `Size` | `string` | `"icon-sm"` |  |
 
@@ -913,7 +914,7 @@ renders `<dialog>` · `data-slot="dialog"`
 | `Id` | `string` | `default!` | **required** |
 | `Dismissable` | `bool?` | — |  |
 | `ShowCloseButton` | `bool` | `true` |  |
-| `CloseLabel` | `string` | `"Close"` |  |
+| `CloseLabel` | `string` | — |  |
 
 ## `<DialogClose>`
 renders `<button>` · `data-slot="dialog-close"`
@@ -934,7 +935,7 @@ renders `<div>` · `data-slot="dialog-footer"`
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `ShowCloseButton` | `bool` | — |  |
-| `CloseLabel` | `string` | `"Close"` |  |
+| `CloseLabel` | `string` | — |  |
 
 ## `<DialogHeader>`
 renders `<div>` · `data-slot="dialog-header"`
@@ -977,8 +978,8 @@ renders `<div>` · `data-slot="draggable-overlay"`
 | `Snap` | `double` | `.01` |  |
 | `CoordinateWidth` | `double?` | — |  |
 | `CoordinateHeight` | `double?` | — |  |
-| `MoveLabel` | `string` | `"Move overlay with arrow keys"` |  |
-| `ResizeLabel` | `string` | `"Resize overlay with arrow keys"` |  |
+| `MoveLabel` | `string` | — |  |
+| `ResizeLabel` | `string` | — |  |
 
 ## `<Drawer>`
 renders `<dialog>` · `data-slot="drawer"`
@@ -1245,10 +1246,10 @@ renders `<div>` · `data-slot="file-input"`
 | `Accept` | `string?` | — |  |
 | `Multiple` | `bool` | — |  |
 | `Disabled` | `bool` | — |  |
-| `Prompt` | `string` | `"Choose a file"` |  |
+| `Prompt` | `string` | — |  |
 | `Hint` | `string?` | — |  |
 | `SelectedFileName` | `string?` | — |  |
-| `ChooseLabel` | `string` | `"Browse"` |  |
+| `ChooseLabel` | `string` | — |  |
 | `Icon` | `string` | `"upload"` |  |
 | `AriaLabel` | `string?` | — |  |
 | `AriaInvalid` | `string?` | — |  |
@@ -1270,10 +1271,10 @@ renders `<div>` · `data-slot="file-upload"`
 | `Accept` | `string` | `"image/*"` |  |
 | `MaxBytes` | `int` | `8 * 1024 * 1024` |  |
 | `Ratio` | `string` | `"aspect-video"` |  |
-| `Prompt` | `string` | `"Drop a file here, or click to choose"` |  |
+| `Prompt` | `string` | — |  |
 | `Hint` | `string?` | — |  |
 | `PreviewBase` | `string?` | — |  |
-| `ClearLabel` | `string` | `"Remove"` |  |
+| `ClearLabel` | `string` | — |  |
 | `Disabled` | `bool` | — |  |
 
 ## `<FloatingDock>`
@@ -1281,8 +1282,8 @@ renders `<details>` · `data-slot="floating-dock"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `"Dock"` |  |
-| `ToggleLabel` | `string` | `"Open navigation"` |  |
+| `Label` | `string` | — |  |
+| `ToggleLabel` | `string` | — |  |
 | `DesktopClass` | `string?` | — |  |
 | `MobileClass` | `string?` | — |  |
 
@@ -1299,7 +1300,7 @@ renders `<nav>` · `data-slot="floating-nav"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `Label` | `string` | `"Main"` |  |
+| `Label` | `string` | — |  |
 
 ## `<FloatingNavItem>`
 renders `<a>` · `data-slot="floating-nav-item"`
@@ -1323,12 +1324,12 @@ renders `<div>` · `data-slot="folder-picker"`
 | `OnError` | `EventCallback<Exception>` | — |  |
 | `Disabled` | `bool` | — |  |
 | `Invalid` | `bool` | — |  |
-| `Placeholder` | `string` | `"No folder selected"` |  |
-| `BrowseLabel` | `string` | `"Browse"` |  |
-| `BusyLabel` | `string` | `"Opening"` |  |
-| `BrowseAriaLabel` | `string` | `"Choose folder"` |  |
+| `Placeholder` | `string` | — |  |
+| `BrowseLabel` | `string` | — |  |
+| `BusyLabel` | `string` | — |  |
+| `BrowseAriaLabel` | `string` | — |  |
 | `AriaLabel` | `string?` | — |  |
-| `ErrorMessage` | `string` | `"The folder picker could not be opened. Try again."` |  |
+| `ErrorMessage` | `string` | — |  |
 
 ## `<FormDescription>`
 renders `<p>` · `data-slot="form-description"`
@@ -1411,14 +1412,14 @@ renders `<div>` · `data-slot="heatmap"`
 |---|---|---|---|
 | `Values` | `IReadOnlyList<int>` | `Array.Empty<int>()` |  |
 | `Title` | `string?` | — |  |
-| `AriaLabel` | `string?` | `"Activity"` |  |
+| `AriaLabel` | `string` | — |  |
 | `Columns` | `int` | `7` |  |
 | `Flow` | `string` | `"rows"` |  |
 | `Gap` | `int` | `2` |  |
 | `CellSize` | `int` | `12` |  |
 | `ColorRamp` | `string?` | — |  |
 | `ShowLegend` | `bool` | `true` |  |
-| `ValueLabel` | `string?` | `"items"` |  |
+| `ValueLabel` | `string` | — |  |
 | `Labels` | `IReadOnlyList<string>?` | — |  |
 | `Max` | `int?` | — |  |
 | `CellRadius` | `string` | `"rounded-[2px]"` |  |
@@ -1463,8 +1464,8 @@ renders `<div>` · `data-slot="image-canvas"`
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `Src` | `string?` | — |  |
-| `Alt` | `string` | `"Canvas image"` |  |
-| `Label` | `string` | `"Image canvas. Use arrows to pan, plus and minus to zoom, Home to fit."` |  |
+| `Alt` | `string` | — |  |
+| `Label` | `string` | — |  |
 | `Width` | `int` | `1024` |  |
 | `Height` | `int` | `1024` |  |
 
@@ -1475,9 +1476,9 @@ renders `<img-comparison-slider>` · `data-slot="image-compare"`
 |---|---|---|---|
 | `BeforeSrc` | `string` | `default!` | **required** |
 | `AfterSrc` | `string` | `default!` | **required** |
-| `BeforeLabel` | `string` | `"Before"` |  |
-| `AfterLabel` | `string` | `"After"` |  |
-| `Label` | `string` | `"Image comparison position"` |  |
+| `BeforeLabel` | `string` | — |  |
+| `AfterLabel` | `string` | — |  |
+| `Label` | `string` | — |  |
 | `ShowLabels` | `bool` | `true` |  |
 | `Loading` | `string?` | — |  |
 | `FetchPriority` | `string?` | — |  |
@@ -1490,12 +1491,12 @@ renders `<div>` · `data-slot="image-crop"`
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `Src` | `string?` | — |  |
-| `Alt` | `string` | `"Image to crop"` |  |
+| `Alt` | `string` | — |  |
 | `AspectRatio` | `double?` | — |  |
 | `Circular` | `bool` | — |  |
 | `MaxImageSize` | `long` | — |  |
-| `ApplyLabel` | `string` | `"Apply crop"` |  |
-| `ResetLabel` | `string` | `"Reset crop"` |  |
+| `ApplyLabel` | `string` | — |  |
+| `ResetLabel` | `string` | — |  |
 
 ## `<Input>`
 renders `<input>` · `data-slot="input"`
@@ -1674,7 +1675,7 @@ renders `<div>` · `data-slot="mask-brush"`
 |---|---|---|---|
 | `Size` | `int` | `32` |  |
 | `Opacity` | `double` | `1` |  |
-| `Label` | `string` | `"Mask. Arrows move brush, Space paints, Shift plus arrows paints a line."` |  |
+| `Label` | `string` | — |  |
 
 ## `<MediaGrid>`
 renders `<div>` · `data-slot="media-grid"`
@@ -1688,11 +1689,11 @@ renders `<div>` · `data-slot="media-grid"`
 | `Error` | `string?` | — |  |
 | `NextPageHref` | `string?` | — |  |
 | `LightboxTarget` | `string?` | — |  |
-| `Label` | `string` | `"Media library"` |  |
-| `EmptyLabel` | `string` | `"No media found."` |  |
-| `LoadingLabel` | `string` | `"Loading media…"` |  |
-| `ThumbnailErrorLabel` | `string` | `"Preview unavailable"` |  |
-| `MoreLabel` | `string` | `"Next page"` |  |
+| `Label` | `string` | — |  |
+| `EmptyLabel` | `string` | — |  |
+| `LoadingLabel` | `string` | — |  |
+| `ThumbnailErrorLabel` | `string` | — |  |
+| `MoreLabel` | `string` | — |  |
 
 ## `<MediaLightbox>`
 renders `<div>` · `data-slot="media-lightbox"`
@@ -1700,8 +1701,8 @@ renders `<div>` · `data-slot="media-lightbox"`
 | Parameter | Type | Default | |
 |---|---|---|---|
 | `Id` | `string?` | — |  |
-| `RetryLabel` | `string` | `"Retry"` |  |
-| `Label` | `string` | `"Media preview"` |  |
+| `RetryLabel` | `string` | — |  |
+| `Label` | `string` | — |  |
 | `Items` | `IReadOnlyList<MediaAsset>` | `Array.Empty<MediaAsset>()` |  |
 | `InitialIndex` | `int` | — |  |
 
@@ -1713,7 +1714,7 @@ renders `<div>` · `data-slot="media-timeline"`
 | `Clips` | `IReadOnlyList<MediaClip>` | `Array.Empty<MediaClip>()` |  |
 | `Duration` | `double` | `60` |  |
 | `Snap` | `double` | `.1` |  |
-| `Label` | `string` | `"Media timeline. Arrows move or trim clips; up and down change tracks."` |  |
+| `Label` | `string` | — |  |
 
 ## `<Menubar>`
 renders `<div>` · `data-slot="menubar"`
@@ -1868,7 +1869,7 @@ renders `<button>` · `data-slot="message-scroller-button"`
 | `Direction` | `string` | `"end"` |  |
 | `Variant` | `string` | `"secondary"` |  |
 | `Size` | `string` | `"icon-sm"` |  |
-| `AriaLabel` | `string` | `"Jump to the newest message"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<MessageScrollerContent>`
 renders `<div>` · `data-slot="message-scroller-content"`
@@ -1922,7 +1923,7 @@ renders `<nav>` · `data-slot="navigation-menu"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `"Main"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<NavigationMenuContent>`
 renders `<div>` · `data-slot="navigation-menu-content"`
@@ -1988,7 +1989,7 @@ renders `<nav>` · `data-slot="pagination"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `"pagination"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<PaginationContent>`
 renders `<ul>` · `data-slot="pagination-content"`
@@ -2000,7 +2001,7 @@ renders `<span>` · `data-slot="pagination-ellipsis"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `SrLabel` | `string` | `"More pages"` |  |
+| `SrLabel` | `string` | — |  |
 
 ## `<PaginationItem>`
 renders `<li>` · `data-slot="pagination-item"`
@@ -2024,8 +2025,8 @@ renders `<span>`
 |---|---|---|---|
 | `Href` | `string?` | — |  |
 | `Disabled` | `bool` | — |  |
-| `Label` | `string` | `"Next"` |  |
-| `AriaLabel` | `string` | `"Go to next page"` |  |
+| `Label` | `string` | — |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<PaginationPrevious>`
 renders `<span>`
@@ -2034,8 +2035,8 @@ renders `<span>`
 |---|---|---|---|
 | `Href` | `string?` | — |  |
 | `Disabled` | `bool` | — |  |
-| `Label` | `string` | `"Previous"` |  |
-| `AriaLabel` | `string` | `"Go to previous page"` |  |
+| `Label` | `string` | — |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<Popover>`
 renders `<div>` · `data-slot="popover"`
@@ -2143,9 +2144,9 @@ renders `<div>` · `data-slot="quantity-input"`
 | `Step` | `int` | `1` |  |
 | `Disabled` | `bool` | — |  |
 | `Size` | `string` | `"default"` |  |
-| `DecrementLabel` | `string` | `"Decrease quantity"` |  |
-| `IncrementLabel` | `string` | `"Increase quantity"` |  |
-| `InputAriaLabel` | `string?` | `"Quantity"` |  |
+| `DecrementLabel` | `string` | — |  |
+| `IncrementLabel` | `string` | — |  |
+| `InputAriaLabel` | `string` | — |  |
 
 ## `<RadioCard>`
 renders `<input>` · `data-slot="radio-card"`
@@ -2195,7 +2196,7 @@ renders `<div>` · `data-slot="resizable-handle"`
 |---|---|---|---|
 | `WithHandle` | `bool` | — |  |
 | `Orientation` | `string` | `"vertical"` |  |
-| `AriaLabel` | `string` | `"Resize"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<ResizablePanel>`
 renders `<div>` · `data-slot="resizable-panel"`
@@ -2280,7 +2281,7 @@ renders `<dialog>` · `data-slot="sheet"`
 | `Side` | `string` | `"right"` |  |
 | `Dismissable` | `bool` | `true` |  |
 | `ShowCloseButton` | `bool` | `true` |  |
-| `CloseLabel` | `string` | `"Close"` |  |
+| `CloseLabel` | `string` | — |  |
 
 ## `<SheetClose>`
 renders `<button>` · `data-slot="sheet-close"`
@@ -2465,7 +2466,7 @@ renders `<button>` · `data-slot="sidebar-trigger"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `"Toggle sidebar"` |  |
+| `AriaLabel` | `string` | — |  |
 | `Controls` | `string?` | — |  |
 
 ## `<Skeleton>`
@@ -2521,7 +2522,7 @@ renders `<svg>` · `data-slot="sparkline"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `"Loading"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<Spotlight>`
 renders `<svg>` · `data-slot="spotlight"`
@@ -2585,7 +2586,7 @@ renders `<div>` · `data-slot="sticky-action-bar"`
 
 | Parameter | Type | Default | |
 |---|---|---|---|
-| `AriaLabel` | `string` | `"Form actions"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<SubscriptionDetails>`
 renders `<section>` · `data-slot="subscription-details"`
@@ -2654,7 +2655,7 @@ renders `<nav>` · `data-slot="table-of-contents"`
 |---|---|---|---|
 | `Items` | `IReadOnlyList<TableOfContentsEntry>` | `Array.Empty<TableOfContentsEntry>()` |  |
 | `Title` | `string?` | — |  |
-| `AriaLabel` | `string` | `"Mục lục"` |  |
+| `AriaLabel` | `string` | — |  |
 
 ## `<TableRow>`
 renders `<tr>` · `data-slot="table-row"`

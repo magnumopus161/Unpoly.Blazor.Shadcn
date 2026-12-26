@@ -24,13 +24,13 @@
 {
     <select data-slot="select" data-size="@Size" data-wrapper-class="@Class"
             data-align-item-with-trigger="@(AlignItemWithTrigger ? null : "false")" class="@Classes"
-            value="@Value" @onchange="OnChange" @attributes="AdditionalAttributes">@ChildContent</select>
+            value="@Value" @onchange="OnChange" @attributes="WithField(AdditionalAttributes)">@ChildContent</select>
 }
 else
 {
     <select data-slot="select" data-size="@Size" data-wrapper-class="@Class"
             data-align-item-with-trigger="@(AlignItemWithTrigger ? null : "false")" class="@Classes"
-            @attributes="AdditionalAttributes"><CascadingValue TValue="SelectionContext" Value="new SelectionContext(Value)">@ChildContent</CascadingValue></select>
+            @attributes="WithField(AdditionalAttributes)"><CascadingValue TValue="SelectionContext" Value="new SelectionContext(Value)">@ChildContent</CascadingValue></select>
 }
 
 @code {

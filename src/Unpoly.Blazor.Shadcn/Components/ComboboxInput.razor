@@ -20,7 +20,7 @@
     <InputGroupControl id="@Id" name="@Name" value="@Value" role="combobox" autocomplete="off"
                        aria-autocomplete="list" aria-controls="@Target" aria-expanded="false"
                        aria-invalid="@(Invalid ? "true" : null)" disabled="@Disabled"
-                       placeholder="@Placeholder" />
+                       placeholder="@Placeholder" aria-label="@AriaLabel" />
     <InputGroupAddon Align="inline-end">
         @if (ShowClear)
         {
@@ -42,6 +42,9 @@
 
     [Parameter] public string? Placeholder { get; set; }
 
+    /// <summary>The inner input's accessible name, where no FieldLabel points at it.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+
     /// <summary>The inner input's id, so a <c>FieldLabel For</c> can reach it.</summary>
     [Parameter] public string? Id { get; set; }
 
@@ -62,5 +65,5 @@
     /// <summary>A clear button that empties the selection, hidden while there is none.</summary>
     [Parameter] public bool ShowClear { get; set; }
 
-    [Parameter] public string OpenLabel { get; set; } = "Open list";
+    [Parameter] public string OpenLabel { get => field ?? UiText.OpenList; set; }
 }

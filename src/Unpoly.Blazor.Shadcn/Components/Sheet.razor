@@ -30,7 +30,7 @@
 
     [Parameter] public bool Dismissable { get; set; } = true;
     [Parameter] public bool ShowCloseButton { get; set; } = true;
-    [Parameter] public string CloseLabel { get; set; } = "Close";
+    [Parameter] public string CloseLabel { get => field ?? UiText.Close; set; }
 
     const string Base =
         "fixed z-50 flex flex-col gap-4 bg-background shadow-lg transition ease-in-out " +
