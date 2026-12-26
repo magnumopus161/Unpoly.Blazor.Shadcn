@@ -4025,7 +4025,6 @@
     // A disabled select is still drawn. Bailing out left the native control on screen wearing no
     // recipe at all, so the one example whose whole subject is the disabled state was the one
     // place the component did not look like shadcn.
-    const locked = select.disabled
 
     // Sizing and layout belong to the visible control, so the caller's own classes move to the
     // wrapper. <Select> hands them over verbatim in data-wrapper-class rather than leaving this to
@@ -4038,8 +4037,6 @@
     trigger.dataset.size = select.dataset.size || 'default'
     trigger.setAttribute('aria-haspopup', 'listbox')
     trigger.setAttribute('aria-expanded', 'false')
-    if (select.getAttribute('aria-invalid')) trigger.setAttribute('aria-invalid', 'true')
-    if (locked) trigger.disabled = true
 
     const label = el('span', 'line-clamp-1 flex items-center gap-2 text-left')
     label.dataset.slot = 'select-value'
@@ -4081,9 +4078,8 @@
       const indicator = el('span', SELECT_INDICATOR)
       indicator.dataset.slot = 'select-item-indicator'
       item.append(indicator)
-      if (option.disabled) item.dataset.disabled = ''
       item.addEventListener('click', () => {
-        if (option.disabled) return
+        if (select.disabled || option.matches(':disabled')) return
         choose(option.value)
         close()
         trigger.focus()
@@ -4113,11 +4109,22 @@
     let index = -1
 
     function sync() {
+      trigger.disabled = select.disabled
+      if (trigger.disabled) close()
+      for (const name of ['aria-invalid', 'aria-describedby']) {
+        const value = select.getAttribute(name)
+        if (value === null) trigger.removeAttribute(name)
+        else trigger.setAttribute(name, value)
+      }
       const current = [...select.options].find((o) => o.value === select.value)
       label.textContent = current ? current.text : (select.dataset.placeholder || '')
       if (current) delete trigger.dataset.placeholder
       else trigger.dataset.placeholder = ''
       for (const entry of items) {
+        const disabled = entry.option.matches(':disabled')
+        entry.item.toggleAttribute('data-disabled', disabled)
+        entry.item.setAttribute('aria-disabled', String(disabled))
+        delete entry.item.dataset.active
         const on = entry.option.value === select.value
         entry.item.dataset.selected = String(on)
         entry.item.setAttribute('aria-selected', String(on))
@@ -4128,8 +4135,10 @@
       index = Math.max(0, items.findIndex((entry) => entry.option.value === select.value))
     }
 
-    function active(i) {
-      index = Math.max(0, Math.min(i, items.length - 1))
+    function active(i, step = 1) {
+      while (items[i]?.option.matches(':disabled')) i += step
+      if (!items[i]) return
+      index = i
       items.forEach((entry, k) => k === index ? entry.item.dataset.active = '' : delete entry.item.dataset.active)
       if (items[index]) items[index].item.scrollIntoView({ block: 'nearest' })
       edges()
@@ -4152,7 +4161,7 @@
     }
 
     function open() {
-      if (locked) return
+      if (select.disabled) return
       panel.showPopover()
       trigger.setAttribute('aria-expanded', 'true')
       // At least as wide as the control it belongs to, which is what makes it read as the same
@@ -4220,9 +4229,9 @@
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); trigger.focus() }
       else if (e.key === 'Tab') close()
       else if (e.key === 'ArrowDown') { e.preventDefault(); active(index + 1) }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); active(index - 1) }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active(index - 1, -1) }
       else if (e.key === 'Home') { e.preventDefault(); active(0) }
-      else if (e.key === 'End') { e.preventDefault(); active(items.length - 1) }
+      else if (e.key === 'End') { e.preventDefault(); active(items.length - 1, -1) }
       else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault()
         clearTimeout(typedTimer)
@@ -4231,7 +4240,7 @@
         const from = index + (typed.length === 1 ? 1 : 0)
         for (let step = 0; step < items.length; step++) {
           const at = (from + step + items.length) % items.length
-          if (!items[at].option.disabled && fold(items[at].option.text.trim()).startsWith(typed)) { active(at); break }
+          if (!items[at].option.matches(':disabled') && fold(items[at].option.text.trim()).startsWith(typed)) { active(at); break }
         }
       }
       else if (e.key === 'Enter') {
@@ -4239,7 +4248,7 @@
         // Or the trigger's own keydown sees a closed list and opens it again.
         e.stopPropagation()
         const hit = items[index]
-        if (hit && !hit.option.disabled) { choose(hit.option.value); close(); trigger.focus() }
+        if (hit && !select.disabled && !hit.option.matches(':disabled')) { choose(hit.option.value); close(); trigger.focus() }
       }
     }
 
@@ -4270,7 +4279,7 @@
       attributes: true,
       childList: true,
       subtree: true,
-      attributeFilter: ['value', 'selected', 'disabled']
+      attributeFilter: ['value', 'selected', 'disabled', 'aria-invalid', 'aria-describedby']
     })
 
     // [up-keep] would lift the bare <select> out of this wrapper and drop it, still sr-only,
@@ -4280,10 +4289,6 @@
       if (event.newFragment) event.newFragment.value = select.value
     }
     select.addEventListener('up:fragment:keep', onKeep)
-
-    // Focus lands on the drawn button, so the field's error state has to be on it too.
-    for (const name of ['aria-invalid', 'aria-describedby'])
-      if (select.hasAttribute(name)) trigger.setAttribute(name, select.getAttribute(name))
 
     // The drawn button is what gets focus, so the select's name has to be on it.
     const named = select.getAttribute('aria-label')
