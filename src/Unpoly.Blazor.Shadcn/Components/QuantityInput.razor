@@ -74,7 +74,7 @@
     };
 
     string ButtonClasses => Cn(
-        "grid shrink-0 place-items-center text-muted-foreground transition-colors " +
+        "grid shrink-0 cursor-pointer place-items-center text-muted-foreground transition-colors " +
         "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground " +
         "focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent",
         Size switch
@@ -85,7 +85,7 @@
         });
 
     string InputClasses => Cn(
-        "min-w-0 border-x border-input bg-transparent text-center text-control font-medium tabular-nums outline-none " +
+        "border-x border-input bg-transparent text-center text-control font-medium tabular-nums outline-none " +
         "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none " +
         "disabled:cursor-not-allowed",
         Size switch

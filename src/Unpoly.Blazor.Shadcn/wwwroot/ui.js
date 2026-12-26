@@ -4055,6 +4055,7 @@
     panel.setAttribute('role', 'listbox')
     panel.setAttribute('popover', 'auto')
     panel.id = (select.id || 'select') + '-content-' + (++selectSeq)
+    trigger.setAttribute('aria-controls', panel.id)
 
     // The list scrolls, so it gets the two buttons Radix draws for the same reason: at the ends of
     // a long list there is nothing else to say the list continues.
@@ -4080,7 +4081,7 @@
       item.append(indicator)
       item.addEventListener('click', () => {
         if (select.disabled || option.matches(':disabled')) return
-        choose(option.value)
+        choose(option)
         close()
         trigger.focus()
       })
@@ -4092,6 +4093,7 @@
       if (child.tagName === 'OPTGROUP') {
         const group = el('div', '', { role: 'group' })
         group.dataset.slot = 'select-group'
+        group.setAttribute('aria-label', child.label)
         const heading = el('div', SELECT_LABEL, { textContent: child.label })
         heading.dataset.slot = 'select-label'
         group.append(heading)
@@ -4116,7 +4118,7 @@
         if (value === null) trigger.removeAttribute(name)
         else trigger.setAttribute(name, value)
       }
-      const current = [...select.options].find((o) => o.value === select.value)
+      const current = select.selectedOptions[0]
       label.textContent = current ? current.text : (select.dataset.placeholder || '')
       if (current) delete trigger.dataset.placeholder
       else trigger.dataset.placeholder = ''
@@ -4125,14 +4127,17 @@
         entry.item.toggleAttribute('data-disabled', disabled)
         entry.item.setAttribute('aria-disabled', String(disabled))
         delete entry.item.dataset.active
-        const on = entry.option.value === select.value
+        const on = entry.option === current
         entry.item.dataset.selected = String(on)
         entry.item.setAttribute('aria-selected', String(on))
         // The tick. Radix marks the chosen row and this drew nothing at all, so an open list gave
         // no sign of which row you were already on.
         entry.indicator.innerHTML = on ? CHECK : ''
       }
-      index = Math.max(0, items.findIndex((entry) => entry.option.value === select.value))
+      index = items.findIndex((entry) => entry.option === current)
+      if (index < 0 || items[index].option.matches(':disabled')) {
+        index = items.findIndex((entry) => !entry.option.matches(':disabled'))
+      }
     }
 
     function active(i, step = 1) {
@@ -4152,9 +4157,9 @@
         !more || panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 4)
     }
 
-    function choose(value) {
-      if (value !== select.value) {
-        select.value = value
+    function choose(option) {
+      if (!option.selected) {
+        select.selectedIndex = option.index
         select.dispatchEvent(new Event('change', { bubbles: true }))
       }
       sync()
@@ -4248,7 +4253,7 @@
         // Or the trigger's own keydown sees a closed list and opens it again.
         e.stopPropagation()
         const hit = items[index]
-        if (hit && !select.disabled && !hit.option.matches(':disabled')) { choose(hit.option.value); close(); trigger.focus() }
+        if (hit && !select.disabled && !hit.option.matches(':disabled')) { choose(hit.option); close(); trigger.focus() }
       }
     }
 
@@ -4848,6 +4853,7 @@
       const next = clamp(base + dir * step)
       if (next !== now) {
         input.value = String(next)
+        syncButtons()
         input.dispatchEvent(new Event('input', { bubbles: true }))
         input.dispatchEvent(new Event('change', { bubbles: true }))
       }
@@ -4856,7 +4862,7 @@
 
     const onClick = (event) => {
       const button = event.target.closest('button')
-      if (!button || button.disabled) return
+      if (!button || !root.contains(button) || button.disabled) return
       if (button.hasAttribute('data-qty-plus')) adjust(1)
       else if (button.hasAttribute('data-qty-minus')) adjust(-1)
     }

@@ -114,8 +114,36 @@
        SIDE of it — the X is at the reading end, and so is the end of a long title, so the two
        collided. Space for it, only when there is one. */
     [data-slot="dialog-content"]:has(> [data-slot="dialog-close"]) > [data-slot="dialog-header"],
-    [data-slot="alert-dialog-content"]:has(> [data-slot="dialog-close"]) > [data-slot="alert-dialog-header"] {
-        padding-inline-end: 1.5rem;
+    [data-slot="alert-dialog-content"]:has(> [data-slot="dialog-close"]) > [data-slot="alert-dialog-header"],
+    [data-slot="sheet-content"]:has(> [data-slot="sheet-close"]) > [data-slot="sheet-header"] {
+        padding-inline-end: 2.25rem;
+    }
+    [data-slot="dialog-content"] > [data-slot="dialog-close"],
+    [data-slot="alert-dialog-content"] > [data-slot="dialog-close"],
+    [data-slot="sheet-content"] > [data-slot="sheet-close"] {
+        position: absolute;
+        top: 0.75rem;
+        inset-inline-end: 0.75rem;
+        display: grid;
+        place-items: center;
+        min-width: 2rem;
+        min-height: 2rem;
+        cursor: pointer;
+    }
+    @media (max-width: 639.98px), (pointer: coarse) {
+        [data-slot="dialog-content"]:has(> [data-slot="dialog-close"]) > [data-slot="dialog-header"],
+        [data-slot="alert-dialog-content"]:has(> [data-slot="dialog-close"]) > [data-slot="alert-dialog-header"],
+        [data-slot="sheet-content"]:has(> [data-slot="sheet-close"]) > [data-slot="sheet-header"] {
+            padding-inline-end: 3rem;
+        }
+        [data-slot="dialog-content"] > [data-slot="dialog-close"],
+        [data-slot="alert-dialog-content"] > [data-slot="dialog-close"],
+        [data-slot="sheet-content"] > [data-slot="sheet-close"] {
+            top: 0.5rem;
+            inset-inline-end: 0.5rem;
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+        }
     }
 
     /* Scrolling surfaces do not draw a bar. That is shadcn's own choice nearly everywhere — a
@@ -300,11 +328,14 @@
        <details>/<summary> is the whole state machine, so an accordion works with JavaScript
        off and survives a fragment swap without a compiler. */
     [data-slot="accordion-trigger"]::-webkit-details-marker,
-    [data-slot="collapsible-trigger"]::-webkit-details-marker { display: none; }
+    [data-slot="collapsible-trigger"]::-webkit-details-marker,
+    [data-slot="floating-dock-trigger"]::-webkit-details-marker { display: none; }
     [data-slot="accordion-trigger"]::marker,
-    [data-slot="collapsible-trigger"]::marker { content: ""; }
+    [data-slot="collapsible-trigger"]::marker,
+    [data-slot="floating-dock-trigger"]::marker { content: ""; }
     [data-slot="accordion-trigger"] { cursor: pointer; }
-    [data-slot="collapsible-trigger"] { cursor: pointer; list-style: none; }
+    [data-slot="collapsible-trigger"],
+    [data-slot="floating-dock-trigger"] { cursor: pointer; list-style: none; }
 
     /* ScrollArea: the platform's own thin scrollbar, in the theme's colours. Radix draws its own
        with a resize observer and a computed thumb; this is most of the look for none of the
@@ -690,6 +721,7 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
        plain and the slider still works — you lose the fill, not the control. */
     input[type="range"][data-slot="slider"] {
         appearance: none;
+        -webkit-appearance: none;
         background: transparent;
         cursor: pointer;
         /* Tall enough for the thumb, which overflows the track exactly as it does upstream: a
@@ -733,6 +765,7 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     input[type="range"][data-slot="slider"]::-webkit-slider-thumb,
     input[type="range"][data-slot="slider-input"]::-webkit-slider-thumb {
         appearance: none;
+        -webkit-appearance: none;
         width: 1rem; height: 1rem;              /* size-4 */
         margin-top: -0.3125rem;                 /* centres the thumb on the track */
         border-radius: 9999px;
@@ -758,6 +791,7 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
         box-shadow: 0 0 0 4px var(--ring);      /* focus-visible:ring-4 */
     }
     input[type="range"][data-slot="slider"]:hover::-moz-range-thumb,
+    input[type="range"][data-slot="slider-input"]:hover::-moz-range-thumb,
     input[type="range"][data-slot="slider"]:focus-visible::-moz-range-thumb,
     input[type="range"][data-slot="slider-input"]:focus-visible::-moz-range-thumb {
         box-shadow: 0 0 0 4px var(--ring);
@@ -832,6 +866,7 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     }
     input[type="range"][data-slot="slider-input"] {
         appearance: none;
+        -webkit-appearance: none;
         position: absolute;
         inset: 0;
         /* Above the band. A parent's ::after paints after its children, so the filled range was
@@ -924,6 +959,10 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
         background-repeat: no-repeat;
         background-size: 1rem 1rem;
     }
+    select[data-slot="native-select"] {
+        appearance: none;
+        -webkit-appearance: none;
+    }
 
     /* ---- Select, as built by ui.js --------------------------------------------------- */
     [data-slot="select-chevron"] {
@@ -964,10 +1003,48 @@ button[data-slot="sidebar-menu-sub-button"] { width: 100%; }
     /* A column of figures reads digit over digit, and the spinner — a different shape in every
        engine, and money never needs it — is gone. */
     input[type="number"][data-slot="input"],
+    input[type="number"][data-slot="input-group-control"],
     [data-slot="date-picker"] { font-family: var(--font-numeric); }
-    input[type="number"][data-slot="input"] { -moz-appearance: textfield; appearance: textfield; }
+    input[type="number"][data-slot="input"],
+    input[type="number"][data-slot="input-group-control"] { -moz-appearance: textfield; appearance: textfield; }
     input[type="number"][data-slot="input"]::-webkit-outer-spin-button,
-    input[type="number"][data-slot="input"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"][data-slot="input"]::-webkit-inner-spin-button,
+    input[type="number"][data-slot="input-group-control"]::-webkit-outer-spin-button,
+    input[type="number"][data-slot="input-group-control"]::-webkit-inner-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+
+    /* ---- ColorPicker swatch ----------------------------------------------------------
+       Separate vendor rules so engines ignore only unknown pseudo-elements. */
+    input[type="color"][data-slot="color-picker-swatch"] {
+        appearance: none;
+        -webkit-appearance: none;
+    }
+    input[type="color"][data-slot="color-picker-swatch"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"][data-slot="color-picker-swatch"]::-webkit-color-swatch {
+        border: 0;
+        border-radius: calc(var(--radius) - 4px);
+    }
+    input[type="color"][data-slot="color-picker-swatch"]::-moz-color-swatch {
+        border: 0;
+        border-radius: calc(var(--radius) - 4px);
+    }
+
+    /* ---- QuantityInput / Stepper container states ------------------------------------ */
+    [data-slot="quantity-input"],
+    [data-slot="stepper"] {
+        border-color: var(--input);
+    }
+    [data-slot="quantity-input"] > input[type="number"],
+    [data-slot="stepper"] > input[type="number"] {
+        border-inline-color: var(--input);
+    }
+    [data-slot="quantity-input"]:focus-within,
+    [data-slot="stepper"]:focus-within {
+        border-color: var(--ring);
+        box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent);
+    }
+    [data-slot="quantity-input"]:has([aria-invalid="true"]) {
+        border-color: var(--destructive);
+    }
 
     /* ---- LogoCloud marquee ------------------------------------------------------------
        The track holds the list twice and slides by half its own width, so the second copy
@@ -1574,19 +1651,30 @@ html up-popup[size="large"] { width: 34rem; }
 up-modal up-modal-dismiss,
 up-drawer up-drawer-dismiss,
 up-cover up-cover-dismiss {
-    top: 1rem;
+    top: 0.75rem;
     right: auto;
-    inset-inline-end: 1rem;
+    inset-inline-end: 0.75rem;
     display: grid;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 2rem;
+    height: 2rem;
     border-radius: calc(var(--radius) - 4px);
-    font-size: 1.25rem;
+    font-size: 1.375rem;
     line-height: 1;
     color: var(--muted-foreground);
     cursor: pointer;
     transition: color var(--duration-ui) var(--ease-ui), background-color var(--duration-ui) var(--ease-ui);
+}
+@media (max-width: 639.98px), (pointer: coarse) {
+    up-modal up-modal-dismiss,
+    up-drawer up-drawer-dismiss,
+    up-cover up-cover-dismiss {
+        top: 0.5rem;
+        inset-inline-end: 0.5rem;
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1.5rem;
+    }
 }
 up-modal up-modal-dismiss:hover,
 up-drawer up-drawer-dismiss:hover,
@@ -1861,6 +1949,66 @@ select[data-slot="select"].sr-only {
 [data-slot="rating"][data-interactive] [data-rating-star]:not([data-filled="true"]) svg {
     fill: none;
     color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+}
+
+/* ---- QuantityInput / [data-qty] / Stepper number controls (unlayered) -----------------
+   Guarantees native browser spin buttons stay hidden, digits stay centered/tabular, and
+   inputs never collapse to 0px inside flex containers — even inside up-modal or when a
+   consumer's Tailwind CSS does not scan library .razor files. */
+[data-slot="quantity-input"] input[type="number"],
+[data-qty] input[type="number"],
+[data-slot="stepper"] input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+    min-width: 2.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+[data-slot="quantity-input"] input[type="number"],
+[data-slot="stepper"] input[type="number"] {
+    flex: 1 0 3rem;
+}
+[data-slot="quantity-input"][data-size="sm"] input[type="number"] {
+    flex-basis: 2.5rem;
+    min-width: 2.25rem;
+}
+[data-slot="quantity-input"][data-size="lg"] input[type="number"] {
+    flex-basis: 3.5rem;
+    min-width: 2.5rem;
+}
+[data-qty]:not([data-slot="quantity-input"]) input[type="number"] {
+    flex: 1 0 2.5rem;
+}
+[data-slot="quantity-input"] input[type="number"]::-webkit-outer-spin-button,
+[data-slot="quantity-input"] input[type="number"]::-webkit-inner-spin-button,
+[data-qty] input[type="number"]::-webkit-outer-spin-button,
+[data-qty] input[type="number"]::-webkit-inner-spin-button,
+[data-slot="stepper"] input[type="number"]::-webkit-outer-spin-button,
+[data-slot="stepper"] input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+[data-slot="quantity-input"] input[type="number"]:focus,
+[data-slot="quantity-input"] input[type="number"]:focus-visible,
+[data-qty] input[type="number"]:focus,
+[data-qty] input[type="number"]:focus-visible,
+[data-slot="stepper"] input[type="number"]:focus,
+[data-slot="stepper"] input[type="number"]:focus-visible {
+    outline: none;
+}
+[data-slot="quantity-input"] input[type="number"]:disabled,
+[data-qty] input[type="number"]:disabled,
+[data-slot="stepper"] input[type="number"]:disabled,
+[data-slot="quantity-input"] [data-qty-minus]:disabled,
+[data-slot="quantity-input"] [data-qty-plus]:disabled,
+[data-qty] [data-qty-minus]:disabled,
+[data-qty] [data-qty-plus]:disabled {
+    cursor: not-allowed;
+}
+[data-slot="quantity-input"][data-disabled="true"],
+[data-slot="quantity-input"]:has(input:disabled) {
+    opacity: 0.5;
 }
 
 /* InputOtp without script: the six boxes cannot post as one value, so the <noscript> field stands
